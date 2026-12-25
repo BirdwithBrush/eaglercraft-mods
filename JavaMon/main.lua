@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.4
+-- JAVAMON 0.7.5
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -717,7 +717,8 @@ assignWildRange("EnderDragon,Wither,Warden",40,50)
 
 -- Species not explicitly listed use a modest default range.
 local function rollWildLevel(speciesName)
-    local range = wildLevelRanges[speciesName] or {5,20}
+    local savedRange = storage.wildLevelRanges and storage.wildLevelRanges[speciesName]
+    local range = savedRange or wildLevelRanges[speciesName] or {5,20}
     return math.random(range[1],range[2])
 end
 
@@ -974,103 +975,80 @@ end
 
 local startBattle
 
-local function captureTarget(target,fromBattle,onComplete)
-    local function finishAttempt(success)
-        if onComplete then onComplete(success) end
-    end
-
-    if not target then
-        chat.print("No valid mob target found!")
-        finishAttempt(false)
-        return
-    end
-
-    local name = target.species
-    if not knownSpecies(name) then
-        chat.print("This mob cannot be captured.")
-        finishAttempt(false)
-        return
-    end
-    if not hasJavaBall() then
-        chat.print("You need a JavaBall!")
-        finishAttempt(false)
-        return
-    end
-
+local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
+    local function finishAttempt(success) if onComplete then onComplete(success) end end
+    if not target then chat.print('No valid mob target found!'); finishAttempt(false); return end
+    local name=target.species
+    if not knownSpecies(name) then chat.print('This mob cannot be captured.'); finishAttempt(false); return end
+    if not ballAlreadyConsumed and not hasJavaBall() then chat.print('You need a JavaBall!'); finishAttempt(false); return end
     if fromBattle then
-        if not battle or battle.over or not battle.wildTarget then
-            finishAttempt(false)
-            return
+        if not battle or battle.over or not battle.wildTarget then finishAttempt(false); return end
+        if battle.enemyHP > battle.enemyMaxHP*0.35 then chat.print('Weaken the wild mob before capturing it!'); finishAttempt(false); return end
+    elseif not passiveMobs[target.type] then chat.print('Hostile mobs must be weakened in battle!'); finishAttempt(false); return end
+    local captureLevel=fromBattle and battle.enemyLevel or rollWildLevel(name)
+    local healthRatio=1
+    if fromBattle then healthRatio=battle.enemyHP/math.max(1,battle.enemyMaxHP)
+    elseif target.health and target.maxHealth and target.maxHealth>0 then healthRatio=target.health/target.maxHealth end
+    local chance=0.30+((1-math.max(0,math.min(1,healthRatio)))*0.65)-(captureLevel*0.004)
+    chance=math.max(0.10,math.min(0.90,chance))
+    local function resolveThrow()
+        if math.random()>=chance then
+            chat.print(name..' broke free of the JavaBall!')
+            if not fromBattle then startBattle(name,target); if battle then battle.log=name..' broke free! A battle has started.'; page='battle' end
+            elseif battle and not battle.over then battle.log=name..' broke free of the JavaBall!'; battle.turn=battle.turn+1 end
+            finishAttempt(false); return
         end
-        if battle.enemyHP > battle.enemyMaxHP * 0.35 then
-            chat.print("Weaken the wild mob before capturing it!")
-            finishAttempt(false)
-            return
-        end
-    elseif not passiveMobs[target.type] then
-        chat.print("Hostile mobs must be weakened in battle!")
-        finishAttempt(false)
-        return
-    end
-
-    local captureLevel = fromBattle and battle.enemyLevel or rollWildLevel(name)
-    local healthRatio = 1
-    if fromBattle then
-        healthRatio = battle.enemyHP / math.max(1,battle.enemyMaxHP)
-    elseif target.health and target.maxHealth and target.maxHealth > 0 then
-        healthRatio = target.health / target.maxHealth
-    end
-
-    -- Weakened and lower-level mobs are easier to catch, but never guaranteed.
-    local chance = 0.30 + ((1-math.max(0,math.min(1,healthRatio))) * 0.65)
-        - (captureLevel * 0.004)
-    chance = math.max(0.10,math.min(0.90,chance))
-    local caught = math.random() < chance
-
-    -- Every actual throw consumes one JavaBall, whether it catches the mob or not.
-    commands.run("clear @s javamon:javaball 1",function(ballOK,ballOutput)
-        if not ballOK then
-            chat.print("Could not use JavaBall: "..tostring(ballOutput))
-            finishAttempt(false)
-            return
-        end
-
-        if not caught then
-            chat.print(name.." broke free of the JavaBall!")
-            if not fromBattle then
-                startBattle(name,target)
-                if battle then
-                    battle.log = name.." broke free! A battle has started."
-                    page = "battle"
-                end
-            else
-                battle.log = name.." broke free of the JavaBall!"
-                battle.turn = battle.turn + 1
-            end
-            finishAttempt(false)
-            return
-        end
-
         removeWildMob(target,function(ok,output)
-            if not ok then
-                chat.print("Capture failed: "..tostring(output))
-                finishAttempt(false)
-                return
-            end
-
+            if not ok then chat.print('Capture failed: '..tostring(output)); finishAttempt(false); return end
             addJavaMon(name,captureLevel)
-            if fromBattle and battle and not battle.over then
-                battle.over = true
-                battle.log = "You captured "..name.."!"
-                battle.captured = true
-                battle.wildTarget = nil
-            end
-            save()
-            finishAttempt(true)
+            if fromBattle and battle and not battle.over then battle.over=true; battle.log='You captured '..name..'!'; battle.captured=true; battle.wildTarget=nil end
+            save(); finishAttempt(true)
+        end)
+    end
+    if ballAlreadyConsumed then resolveThrow()
+    else commands.run('clear @s javamon:javaball 1',function(ok,output)
+        if not ok then chat.print('Could not use JavaBall: '..tostring(output)); finishAttempt(false); return end
+        resolveThrow()
+    end) end
+end
+local function findTargetByUUID(uuid)
+    if not uuid then return nil end
+    for _,entity in ipairs(world.entities(64)) do if entity.uuid==uuid then return targetFromEntity(entity) end end
+    return nil
+end
+
+local function throwJavaBall(target,fromBattle)
+    if not target then chat.print('Aim at a mob before throwing a JavaBall.'); return end
+    if not hasHeldJavaBall() then chat.print('Hold a JavaBall in your main hand or offhand first!'); return end
+    if fromBattle and (not battle or battle.over or not battle.wildTarget) then return end
+    if fromBattle and battle.enemyHP>battle.enemyMaxHP*0.35 then chat.print('Weaken the wild mob before capturing it!'); return end
+    if not fromBattle and not passiveMobs[target.type] then chat.print('Hostile mobs must be weakened in battle!'); return end
+    local ox,oy,oz=player.eyePos()
+    local yaw,pitch=math.rad(camera.yaw()),math.rad(camera.pitch())
+    local speed=1.5
+    local vx=-math.sin(yaw)*math.cos(pitch)*speed
+    local vy=-math.sin(pitch)*speed
+    local vz=math.cos(yaw)*math.cos(pitch)*speed
+    local summon=string.format('summon minecraft:snowball %.3f %.3f %.3f {Motion:[%.4f,%.4f,%.4f],Tags:["javamon_ball"]}',ox,oy,oz,vx,vy,vz)
+    commands.run('clear @s javamon:javaball 1',function(ok,output)
+        if not ok then chat.print('Could not throw JavaBall: '..tostring(output)); return end
+        commands.run(summon,function(spawned,spawnOutput)
+            if not spawned then chat.print('Could not launch JavaBall: '..tostring(spawnOutput)); return end
+            chat.print('JavaBall thrown!')
+            local distance=target.distance or 4
+            timer.after(math.max(0.15,math.min(1.5,distance/24)),function()
+                local current=findTargetByUUID(target.uuid)
+                if not current then
+                    chat.print('The JavaBall missed!')
+                    if fromBattle and battle and not battle.over then battle.log='The JavaBall missed!'; battle.turn=battle.turn+1 end
+                    return
+                end
+                if fromBattle and battle and not battle.over then battle.wildTarget=current end
+                captureTarget(current,fromBattle,nil,true)
+            end)
         end)
     end)
 end
-
 -- A JavaBall must be in the player's main hand or offhand to use O.
 local function hasHeldJavaBall()
     local held = player.heldItem()
@@ -1097,7 +1075,7 @@ items.register("javaball",{
 
         if battle and not battle.over then
             if battle.wildTarget then
-                captureTarget(battle.wildTarget,true)
+                throwJavaBall(battle.wildTarget,true)
             else
                 chat.print("This battle has no capturable wild target.")
             end
@@ -1111,7 +1089,7 @@ items.register("javaball",{
             return
         end
 
-        captureTarget(target,false)
+        throwJavaBall(target,false)
     end
 })
 
@@ -1382,6 +1360,30 @@ local function healParty()
     chat.print("Your party has been healed!")
 end
 
+-- Check whether a hostile mob has a clear line to the player's eyes.
+local transparentSightBlocks = {
+    ["minecraft:air"]=true,["minecraft:cave_air"]=true,["minecraft:void_air"]=true,
+    ["minecraft:short_grass"]=true,["minecraft:tall_grass"]=true,
+    ["minecraft:fern"]=true,["minecraft:large_fern"]=true,["minecraft:dead_bush"]=true,
+    ["minecraft:snow"]=true,["minecraft:torch"]=true,["minecraft:wall_torch"]=true,
+    ["minecraft:vine"]=true,["minecraft:glow_lichen"]=true
+}
+local function mobCanSeePlayer(target)
+    if not target or not player.exists() then return false end
+    local px,py,pz = player.eyePos()
+    local mx,my,mz = target.x,target.y+1.0,target.z
+    if not px or not mx then return false end
+    local dx,dy,dz = px-mx,py-my,pz-mz
+    local distance = math.sqrt(dx*dx+dy*dy+dz*dz)
+    if distance > 16 then return false end
+    local steps = math.max(1,math.ceil(distance*2))
+    for step=1,steps-1 do
+        local t=step/steps
+        local block=world.block(mx+dx*t,my+dy*t,mz+dz*t)
+        if block and not transparentSightBlocks[block] then return false end
+    end
+    return true
+end
 -- -------------------------
 -- AIM-BASED WILD ENCOUNTERS
 -- -------------------------
@@ -1423,6 +1425,8 @@ on("tick",function()
     if target.uuid and target.uuid == lastEncounterUUID then
         return
     end
+
+    if not mobCanSeePlayer(target) then return end
 
     lastEncounterUUID = target.uuid
 
@@ -2119,13 +2123,15 @@ end,"Start a mob battle")
 
 commands.register("javamonadd",function(args)
     local name = args[1]
+    local startingLevel = tonumber(args[2])
 
     if not name then
-        chat.print("Usage: /javamonadd Zombie")
+        chat.print("Usage: /javamonadd Zombie [level]")
         return
     end
 
-    addJavaMon(name)
+    if startingLevel and (startingLevel<1 or startingLevel>50) then chat.print("Level must be 1-50."); return end
+    addJavaMon(name,startingLevel)
 end,"Add a mob to your collection")
 
 commands.register("javamonheal",function()
@@ -2148,12 +2154,57 @@ commands.register("javamonencounters",function(args)
     chat.print("Wild encounters: "..tostring(storage.encounters))
 end,"Toggle wild encounters")
 
+commands.register("javamonsetlevel",function(args)
+    local name=args[1]; local level=tonumber(args[2])
+    if not name or not knownSpecies(name) or not level or level<1 or level>50 then chat.print("Usage: /javamonsetlevel <species> <1-50>"); return end
+    storage.levels[name]=math.floor(level); storage.xp[name]=0; storage.hp[name]=getMaxHP(name); save()
+    chat.print(name.." set to level "..math.floor(level)..".")
+end,"Set a JavaMon species level")
+
+commands.register("javamonsetxp",function(args)
+    local name=args[1]; local xp=tonumber(args[2])
+    if not name or not knownSpecies(name) or not xp or xp<0 then chat.print("Usage: /javamonsetxp <species> <xp>"); return end
+    storage.xp[name]=math.floor(xp); save(); chat.print(name.." XP set to "..math.floor(xp)..".")
+end,"Set a JavaMon species XP")
+
+commands.register("javamonsethp",function(args)
+    local name=args[1]; local hp=tonumber(args[2])
+    if not name or not knownSpecies(name) or not hp or hp<0 then chat.print("Usage: /javamonsethp <species> <hp>"); return end
+    storage.hp[name]=math.min(getMaxHP(name),math.floor(hp)); save(); chat.print(name.." HP set to "..storage.hp[name]..".")
+end,"Set a JavaMon species HP")
+
+commands.register("javamonwildrange",function(args)
+    local name=args[1]; local minimum=tonumber(args[2]); local maximum=tonumber(args[3])
+    if not name or not knownSpecies(name) or not minimum or not maximum or minimum<1 or maximum>50 or minimum>maximum then chat.print("Usage: /javamonwildrange <species> <min> <max>"); return end
+    storage.wildLevelRanges=storage.wildLevelRanges or {}; storage.wildLevelRanges[name]={math.floor(minimum),math.floor(maximum)}; save()
+    chat.print(name.." wild level range: "..math.floor(minimum).."-"..math.floor(maximum))
+end,"Set a persistent species wild level range")
+
+commands.register("javamonsetbattlelevel",function(args)
+    local side=args[1]; local level=tonumber(args[2])
+    if not battle or battle.over or (side~="player" and side~="enemy") or not level or level<1 or level>50 then chat.print("Usage: /javamonsetbattlelevel player|enemy <1-50> during battle"); return end
+    level=math.floor(level)
+    if side=="enemy" then
+        battle.enemyLevel=level; local ratio=battle.enemyHP/math.max(1,battle.enemyMaxHP)
+        battle.enemyMaxHP=getStats(battle.enemyName,level).maxHP; battle.enemyHP=math.max(1,math.floor(battle.enemyMaxHP*ratio))
+    else
+        storage.levels[battle.playerName]=level; storage.xp[battle.playerName]=0
+        battle.playerHP=getMaxHP(battle.playerName); storage.hp[battle.playerName]=battle.playerHP
+    end
+    save(); chat.print(side.." battle level set to "..level..".")
+end,"Set an active battle level")
+
+commands.register("javamonhelp",function()
+    chat.print("JavaMon: /javamon, /javamonadd <species> [level], /javamonbattle [species], /javamonheal, /javamonencounters on|off")
+    chat.print("Edit: /javamonsetlevel <species> <1-50>, /javamonsetxp <species> <xp>, /javamonsethp <species> <hp>")
+    chat.print("Wild range: /javamonwildrange <species> <min> <max>. Battle: /javamonsetbattlelevel player|enemy <1-50>.")
+end,"Show JavaMon commands")
 -- -------------------------
 -- STARTUP
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.4 loaded!")
+chat.print("JavaMon 0.7.5 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
