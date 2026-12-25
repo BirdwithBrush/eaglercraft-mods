@@ -727,7 +727,7 @@ timer.every(0.06,function()
     if not activeMountCanFly and mountControlTick%2==1 then return end
     if mountMovePending then return end
 
-    local isDragon=activeMountName=="Ender Dragon"
+    local isDragon=activeMountName=="EnderDragon"
     local forward=keys.isDown("w")
     local backward=keys.isDown("s")
     local left=keys.isDown("a")
