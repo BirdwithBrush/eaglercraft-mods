@@ -1,3 +1,7 @@
+## 0.8.4
+- Grants the player Resistance V (effect amplifier 4) when a battle starts.
+- Clears the battle Resistance effect when the battle ends through victory, capture or a full-party faint.
+
 ## 0.8.3
 - Reworked hostile encounters to trigger automatically when a hostile mob can see the player within 10 blocks, without requiring the player to aim at it.
 - Hostile mobs have their vanilla AI disabled before the turn-based battle starts, preventing movement and normal attacks during the battle.
