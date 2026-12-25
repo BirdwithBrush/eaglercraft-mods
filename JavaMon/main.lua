@@ -392,7 +392,7 @@ for _,id in ipairs({
     "minecraft:phantom","minecraft:slime","minecraft:guardian","minecraft:elder_guardian",
     "minecraft:evoker","minecraft:vindicator","minecraft:pillager","minecraft:ravager",
     "minecraft:vex","minecraft:shulker","minecraft:breeze","minecraft:ender_dragon",
-    "minecraft:wither","minecraft:warden","minecraft:enderman"
+    "minecraft:wither","minecraft:warden","minecraft:enderman","minecraft:witch","minecraft:illusioner","minecraft:creaking"
 }) do passiveMobs[id]=nil end
 local hostileMobs={}
 for id in pairs(mobMap) do if not passiveMobs[id] then hostileMobs[id]=true end end
@@ -1610,7 +1610,7 @@ local function openMenu()
                         and "OWNED" or "UNDISCOVERED"
 
                     s:label({
-                        text=(name == "IronGolem" and "Iron Golem" or name).." - "..table.concat(data.types,"/").." - "..(data.legendary and "LEGENDARY" or status)
+                        text=(name == "IronGolem" and "Iron Golem" or name).." - "..table.concat(data.types,"/").." - "..(data.legendary and ("LEGENDARY - "..status) or status)
                     })
                 end
 
