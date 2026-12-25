@@ -1,3 +1,7 @@
+## 0.6.4
+- Reduced the party HUD width, height, spacing and health-bar thickness for a less intrusive on-screen display.
+- Reduced the menu's maximum width and allowed more vertical compression on smaller client windows.
+
 ## 0.6.3
 - Added a compact party HUD on the right side of the screen with each party member's level and HP bar.
 - Made menu widgets reflow to the current client window width and height; the layout is recalculated when the screen is rebuilt after resizing or changing GUI scale.
