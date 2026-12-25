@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.0
+-- JAVAMON 0.8.1
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1052,9 +1052,9 @@ local function removeWildMob(target,callback)
         return
     end
 
-    -- The Wither has a much larger hitbox, so use a wider selector radius.
-    -- Other mobs retain the tighter radius to avoid selecting a nearby duplicate.
-    local selectorRadius = currentTarget.type == "minecraft:wither" and 8 or 1
+    -- Use a forgiving radius because entity coordinates can shift between
+    -- the battle starting and the removal command being processed.
+    local selectorRadius = currentTarget.type == "minecraft:wither" and 16 or 4
     local selector = string.format(
         "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
         currentTarget.type,
@@ -1067,25 +1067,82 @@ local function removeWildMob(target,callback)
         currentTarget.z
     )
 
-    local killTarget = function()
-        commands.run(positioned.."kill "..selector,function(ok,output)
-            if callback then callback(ok,output) end
-        end)
+    -- Mark the target's loot table empty first. Also temporarily disable
+    -- doMobLoot for the kill itself: this is a second layer of protection
+    -- against captured mobs dropping items or XP.
+    local markLootTable = function(done)
+        commands.run(
+            positioned.."data merge entity "..selector..
+                " {DeathLootTable:\"minecraft:empty\"}",
+            function(marked,markOutput)
+                done(marked,markOutput)
+            end
+        )
     end
 
-    -- Empty the death loot table where supported. Some special mobs may reject
-    -- this entity-data change; do not let that prevent the actual removal.
-    commands.run(
-        positioned.."data merge entity "..selector..
-            " {DeathLootTable:\"minecraft:empty\"}",
-        function(marked,markOutput)
-            if not marked then
-                killTarget()
-                return
-            end
-            killTarget()
+    commands.run("gamerule doMobLoot",function(queryOK,queryOutput)
+        local previousValue = nil
+        if queryOK then
+            previousValue = string.match(
+                string.lower(tostring(queryOutput)),
+                "domobloot%s*=%s*(true)"
+            ) and "true" or (
+                string.match(
+                    string.lower(tostring(queryOutput)),
+                    "domobloot%s*=%s*(false)"
+                ) and "false" or nil
+            )
         end
-    )
+
+        local function killAndRestore(lootDisabled)
+            commands.run(positioned.."kill "..selector,function(killed,killOutput)
+                local function finish()
+                    if callback then callback(killed,killOutput) end
+                end
+
+                if lootDisabled and previousValue then
+                    commands.run("gamerule doMobLoot "..previousValue,function()
+                        finish()
+                    end)
+                else
+                    finish()
+                end
+            end)
+        end
+
+        if previousValue == "true" then
+            commands.run("gamerule doMobLoot false",function(disabled,disableOutput)
+                if disabled then
+                    killAndRestore(true)
+                else
+                    markLootTable(function(marked)
+                        if marked then
+                            killAndRestore(false)
+                        elseif callback then
+                            callback(false,"Could not suppress mob drops: "..tostring(disableOutput))
+                        end
+                    end)
+                end
+            end)
+        elseif previousValue == "false" then
+            markLootTable(function(marked,markOutput)
+                -- doMobLoot is already disabled, so the kill remains safe even
+                -- if a special entity refuses the DeathLootTable data change.
+                killAndRestore(false)
+            end)
+        else
+            -- If the gamerule query is unavailable, only proceed when the
+            -- target accepted the empty loot table. Never knowingly kill it
+            -- with its normal drops enabled.
+            markLootTable(function(marked,markOutput)
+                if marked then
+                    killAndRestore(false)
+                elseif callback then
+                    callback(false,"Could not suppress mob drops: "..tostring(markOutput or queryOutput))
+                end
+            end)
+        end
+    end)
 end
 
 -- -------------------------
@@ -1653,7 +1710,7 @@ local function openMenu()
             })
 
             styledLabel({
-                text="VERSION 0.8.0  /  MOB COLLECTION",
+                text="VERSION 0.8.1  /  MOB COLLECTION",
                 centered=true
             })
 
@@ -2445,7 +2502,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.0 loaded!")
+chat.print("JavaMon 0.8.1 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
