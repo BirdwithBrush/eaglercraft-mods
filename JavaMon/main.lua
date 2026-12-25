@@ -34,7 +34,7 @@ end
 
 local species = {
     Zombit = {
-        type="Undead", hp=55, attack=65, defense=60,
+        types={"Ghost","Poison"}, hp=55, attack=65, defense=60,
         specialAttack=35, specialDefense=45, speed=35,
         moves={
             {name="Rotten Claw",power=18,category="physical"},
@@ -47,7 +47,7 @@ local species = {
     },
 
     Skelshot = {
-        type="Undead", hp=45, attack=55, defense=40,
+        types={"Ghost","Poison"}, hp=45, attack=55, defense=40,
         specialAttack=65, specialDefense=50, speed=65,
         moves={
             {name="Bone Shot",power=20,category="physical"},
@@ -60,7 +60,7 @@ local species = {
     },
 
     Creevolt = {
-        type="Explosive", hp=50, attack=70, defense=45,
+        types={"Electric"}, hp=50, attack=70, defense=45,
         specialAttack=75, specialDefense=45, speed=55,
         moves={
             {name="Body Slam",power=20,category="physical"},
@@ -73,7 +73,7 @@ local species = {
     },
 
     Cow = {
-        type="Neutral", hp=75, attack=40, defense=65,
+        types={"Normal"}, hp=75, attack=40, defense=65,
         specialAttack=25, specialDefense=55, speed=30,
         moves={
             {name="Headbutt",power=20,category="physical"},
@@ -86,7 +86,7 @@ local species = {
     },
 
     Pig = {
-        type="Neutral", hp=65, attack=55, defense=50,
+        types={"Normal"}, hp=65, attack=55, defense=50,
         specialAttack=25, specialDefense=40, speed=45,
         moves={
             {name="Tackle",power=18,category="physical"},
@@ -99,7 +99,7 @@ local species = {
     },
 
     Sheep = {
-        type="Nature", hp=60, attack=40, defense=55,
+        types={"Grass"}, hp=60, attack=40, defense=55,
         specialAttack=35, specialDefense=60, speed=35,
         moves={
             {name="Headbutt",power=18,category="physical"},
@@ -112,7 +112,7 @@ local species = {
     },
 
     Chicken = {
-        type="Neutral", hp=40, attack=35, defense=35,
+        types={"Normal","Flying"}, hp=40, attack=35, defense=35,
         specialAttack=30, specialDefense=40, speed=70,
         moves={
             {name="Peck",power=18,category="physical"},
@@ -125,7 +125,7 @@ local species = {
     },
 
     Spider = {
-        type="Venom", hp=55, attack=65, defense=45,
+        types={"Bug","Poison"}, hp=55, attack=65, defense=45,
         specialAttack=55, specialDefense=45, speed=75,
         moves={
             {name="Bite",power=20,category="physical"},
@@ -138,7 +138,7 @@ local species = {
     },
 
     Villager = {
-        type="Neutral", hp=70, attack=35, defense=60,
+        types={"Normal"}, hp=70, attack=35, defense=60,
         specialAttack=40, specialDefense=65, speed=30,
         moves={
             {name="Trade Bonk",power=18,category="physical"},
@@ -151,7 +151,7 @@ local species = {
     },
 
     IronGolem = {
-        type="Steel", hp=110, attack=100, defense=120,
+        types={"Steel","Fighting"}, hp=110, attack=100, defense=120,
         specialAttack=30, specialDefense=85, speed=20,
         moves={
             {name="Iron Fist",power=28,category="physical"},
@@ -164,7 +164,7 @@ local species = {
     },
 
     Witch = {
-        type="Arcane", hp=65, attack=35, defense=50,
+        types={"Psychic"}, hp=65, attack=35, defense=50,
         specialAttack=95, specialDefense=85, speed=55,
         moves={
             {name="Hex Bolt",power=25,category="special"},
@@ -176,6 +176,86 @@ local species = {
         }
     }
 }
+
+
+-- Shared moves are added to every species with the matching Pokémon type.
+-- Level requirements use the same learnset progression as signature moves.
+local sharedTypeMoves = {
+    Normal = {
+        {name="Quick Attack",power=22,category="physical",type="Normal",level=6},
+        {name="Take Down",power=32,category="physical",type="Normal",level=12}
+    },
+    Ghost = {
+        {name="Astonish",power=22,category="physical",type="Ghost",level=6},
+        {name="Shadow Sneak",power=30,category="physical",type="Ghost",level=12}
+    },
+    Poison = {
+        {name="Poison Sting",power=20,category="physical",type="Poison",level=6},
+        {name="Sludge",power=32,category="special",type="Poison",level=12}
+    },
+    Electric = {
+        {name="Thunder Shock",power=24,category="special",type="Electric",level=6},
+        {name="Spark",power=34,category="physical",type="Electric",level=12}
+    },
+    Grass = {
+        {name="Razor Leaf",power=26,category="physical",type="Grass",level=6},
+        {name="Mega Drain",power=32,category="special",type="Grass",level=12}
+    },
+    Flying = {
+        {name="Gust",power=22,category="special",type="Flying",level=6},
+        {name="Aerial Ace",power=32,category="physical",type="Flying",level=12}
+    },
+    Bug = {
+        {name="Bug Bite",power=24,category="physical",type="Bug",level=6},
+        {name="Bug Buzz",power=34,category="special",type="Bug",level=12}
+    },
+    Steel = {
+        {name="Metal Claw",power=26,category="physical",type="Steel",level=6},
+        {name="Iron Head",power=36,category="physical",type="Steel",level=12}
+    },
+    Fighting = {
+        {name="Low Kick",power=24,category="physical",type="Fighting",level=6},
+        {name="Brick Break",power=36,category="physical",type="Fighting",level=12}
+    },
+    Psychic = {
+        {name="Confusion",power=24,category="special",type="Psychic",level=6},
+        {name="Psybeam",power=36,category="special",type="Psychic",level=12}
+    },
+    Ground = {
+        {name="Mud-Slap",power=22,category="special",type="Ground",level=6},
+        {name="Bulldoze",power=34,category="physical",type="Ground",level=12}
+    }
+}
+
+local function getTypes(name)
+    return (species[name] or species.Zombit).types
+end
+
+local function getLearnset(name)
+    local data = species[name] or species.Zombit
+    local result = {}
+    local seen = {}
+
+    local function addMove(move,defaultType)
+        if not seen[move.name] then
+            local copy = {}
+            for key,value in pairs(move) do copy[key] = value end
+            copy.type = copy.type or defaultType
+            table.insert(result,copy)
+            seen[copy.name] = true
+        end
+    end
+
+    for _,move in ipairs(getLearnset(name)) do
+        addMove(move,getTypes(name)[1])
+    end
+    for _,typeName in ipairs(getTypes(name)) do
+        for _,move in ipairs(sharedTypeMoves[typeName] or {}) do
+            addMove(move,typeName)
+        end
+    end
+    return result
+end
 
 -- Minecraft entity IDs mapped to JavaMon species.
 local mobMap = {
@@ -253,7 +333,7 @@ local function getMoves(name)
     if not storage.equippedMoves[name] then
         storage.equippedMoves[name] = {}
         storage.learnedMoves[name] = storage.learnedMoves[name] or {}
-        for _,move in ipairs(data.moves) do
+        for _,move in ipairs(getLearnset(name)) do
             if (move.level or 1) <= getLevel(name) then
                 table.insert(storage.learnedMoves[name],move.name)
                 if #storage.equippedMoves[name] < 4 then
@@ -267,7 +347,7 @@ local function getMoves(name)
 end
 
 local function findMove(name,moveName)
-    for _,move in ipairs((species[name] or species.Zombit).moves) do
+    for _,move in ipairs(getLearnset(name)) do
         if move.name == moveName then return move end
     end
     return nil
@@ -330,7 +410,7 @@ local function equipMove(name,moveName,slot)
 end
 
 local function getType(name)
-    return (species[name] or species.Zombit).type
+    return table.concat(getTypes(name),"/")
 end
 
 local function getMaxHP(name)
@@ -483,21 +563,38 @@ end
 -- -------------------------
 
 local typeChart = {
-    Fire={Nature=1.5,Water=0.5},
-    Water={Fire=1.5,Nature=0.5},
-    Nature={Water=1.5,Fire=0.5},
-    Explosive={Neutral=1.5},
-    Undead={Neutral=1.2},
-    Venom={Nature=1.5},
-    Steel={Venom=1.5,Explosive=0.5},
-    Arcane={Undead=1.5,Neutral=1.2}
+    Normal={Rock=0.5,Steel=0.5,Ghost=0},
+    Fire={Fire=0.5,Water=0.5,Grass=2,Ice=2,Bug=2,Rock=0.5,Dragon=0.5,Steel=2},
+    Water={Fire=2,Water=0.5,Grass=0.5,Ground=2,Rock=2,Dragon=0.5},
+    Electric={Water=2,Electric=0.5,Grass=0.5,Ground=0,Flying=2,Dragon=0.5},
+    Grass={Fire=0.5,Water=2,Grass=0.5,Poison=0.5,Ground=2,Flying=0.5,Bug=0.5,Rock=2,Dragon=0.5,Steel=0.5},
+    Ice={Fire=0.5,Water=0.5,Grass=2,Ground=2,Flying=2,Dragon=2,Ice=0.5,Steel=0.5},
+    Fighting={Normal=2,Ice=2,Rock=2,Dark=2,Steel=2,Poison=0.5,Flying=0.5,Psychic=0.5,Bug=0.5,Ghost=0,Fairy=0.5},
+    Poison={Grass=2,Poison=0.5,Ground=0.5,Rock=0.5,Ghost=0.5,Steel=0,Fairy=2},
+    Ground={Fire=2,Electric=2,Grass=0.5,Poison=2,Flying=0,Bug=0.5,Rock=2,Steel=2},
+    Flying={Electric=0.5,Grass=2,Fighting=2,Bug=2,Rock=0.5,Steel=0.5},
+    Psychic={Fighting=2,Poison=2,Psychic=0.5,Steel=0.5,Dark=0},
+    Bug={Fire=0.5,Grass=2,Fighting=0.5,Poison=0.5,Flying=0.5,Psychic=2,Ghost=0.5,Dark=2,Steel=0.5,Fairy=0.5},
+    Rock={Fire=2,Ice=2,Fighting=0.5,Ground=0.5,Flying=2,Bug=2,Steel=0.5},
+    Ghost={Normal=0,Fighting=0,Ghost=2,Psychic=2,Dark=0.5},
+    Dragon={Dragon=2,Steel=0.5,Fairy=0},
+    Dark={Fighting=0.5,Psychic=2,Ghost=2,Dark=0.5,Fairy=0.5},
+    Steel={Fire=0.5,Water=0.5,Electric=0.5,Ice=2,Rock=2,Fairy=2,Steel=0.5},
+    Fairy={Fire=0.5,Fighting=2,Poison=0.5,Dragon=2,Dark=2,Steel=0.5}
 }
 
 local function effectiveness(attacker,defender)
-    local a = getType(attacker)
-    local d = getType(defender)
-
-    return (typeChart[a] and typeChart[a][d]) or 1
+    local multiplier = 1
+    local attackType = nil
+    local moveTypes = getTypes(attacker)
+    -- The move's type is applied separately by calculateDamage when available.
+    -- This helper accepts species names and uses the first type for legacy callers.
+    attackType = moveTypes[1]
+    for _,defenderType in ipairs(getTypes(defender)) do
+        local row = typeChart[attackType]
+        multiplier = multiplier * ((row and row[defenderType]) or 1)
+    end
+    return multiplier
 end
 
 local function calculateDamage(attacker,defender,move,attackerLevel,defenderLevel)
@@ -518,7 +615,20 @@ local function calculateDamage(attacker,defender,move,attackerLevel,defenderLeve
     local damage = move.power *
         (offense/math.max(1,defense))
 
-    damage = damage * effectiveness(attacker,defender)
+    local moveType = move.type or getTypes(attacker)[1]
+    local multiplier = 1
+    for _,defenderType in ipairs(getTypes(defender)) do
+        local row = typeChart[moveType]
+        multiplier = multiplier * ((row and row[defenderType]) or 1)
+    end
+    damage = damage * multiplier
+
+    for _,attackerType in ipairs(getTypes(attacker)) do
+        if attackerType == moveType then
+            damage = damage * 1.5
+            break
+        end
+    end
     damage = damage + math.random(0,3)
 
     return math.max(1,math.floor(damage))
