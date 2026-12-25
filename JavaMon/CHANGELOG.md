@@ -1,3 +1,11 @@
+## 0.5.8
+- Replaced JavaMon's custom types with Pokémon's 18 official types.
+- Added dual typing, the Pokémon type-effectiveness chart, type immunities and same-type attack bonus (STAB).
+- Assigned Pokémon typings to all current mobs.
+- Added shared move pools for each supported type, so mobs sharing a type can learn common moves as well as signature moves.
+- Added save migration so existing mobs can learn newly introduced shared-type moves.
+- Updated JavaDex typing display and project documentation.
+
 ## 0.5.7
 - Expanded every species' learnset with two additional moves unlocked at levels 8 and 15.
 - Added learned-move storage and a four-slot equipped move limit.
