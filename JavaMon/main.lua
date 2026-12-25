@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.2
+-- JAVAMON 0.8.3
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1448,6 +1448,7 @@ local function checkFaint()
             battle.over = true
             battle.needsSwitch = false
             battle.log = "All your mobs have fainted!"
+            restoreBattleMob()
         else
             battle.log = battle.playerName..
                 " fainted! Choose another mob."
@@ -1676,53 +1677,89 @@ mobCanSeePlayer = function(target)
     return true
 end
 -- -------------------------
--- AIM-BASED WILD ENCOUNTERS
+-- HOSTILE ENCOUNTERS AND BATTLE FREEZE
 -- -------------------------
+
+-- Eaglercraft exposes no event for damage dealt by a mob to the player.
+-- Instead, hostile mobs are detected before they reach melee range, then
+-- their vanilla AI is disabled for the duration of the turn-based battle.
+local function setWildMobAI(target,enabled,callback)
+    if not target or not target.type or not target.x or not target.y or not target.z then
+        if callback then callback(false,"Target data unavailable") end
+        return
+    end
+
+    local radius = target.type=="minecraft:ender_dragon" and 128 or 4
+    local selector = string.format(
+        "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
+        target.type,radius
+    )
+    local command = string.format(
+        "execute positioned %.3f %.3f %.3f run data merge entity %s {NoAI:%s}",
+        target.x,target.y,target.z,selector,enabled and "1b" or "0b"
+    )
+    commands.run(command,function(ok,output)
+        if callback then callback(ok,output) end
+    end)
+end
+
+local function restoreBattleMob()
+    if battle and battle.wildTarget then
+        local target=battle.wildTarget
+        battle.wildTarget=nil
+        setWildMobAI(target,false)
+    end
+end
 
 on("tick",function()
     if not world.exists() then return end
-    -- Evolution checks continue even when automatic wild encounters are disabled.
     checkOwnedEvolutions()
 
     if not storage.encounters then
-        lastEncounterUUID = nil
+        lastEncounterUUID=nil
         return
     end
+    if battle~=nil or page=="battle" then return end
 
-    if battle ~= nil then return end
-    if page == "battle" then return end
-
-    encounterTimer = encounterTimer + 1
-    if encounterTimer < 10 then return end
-    encounterTimer = 0
-
+    encounterTimer=encounterTimer+1
+    if encounterTimer<2 then return end
+    encounterTimer=0
     if not firstUsablePartyMember() then return end
 
-    -- Only use the mob currently under the player's crosshair.
-    local target = targetFromLookingAt()
+    -- Start a battle when a hostile mob can see the player nearby. The
+    -- encounter radius is shorter than the sight radius to give NoAI time
+    -- to be applied before the mob can land a melee hit.
+    local nearby=world.entities(16) or {}
+    for _,entity in ipairs(nearby) do
+        if hostileMobs[entity.type] then
+            local target=targetFromEntity(entity)
+            if target and (not target.distance or target.distance<=10)
+                and mobCanSeePlayer(target)
+                and (not target.uuid or target.uuid~=lastEncounterUUID) then
 
-    if not target then
-        lastEncounterUUID = nil
-        return
+                lastEncounterUUID=target.uuid
+                setWildMobAI(target,true,function(frozen,output)
+                    if not frozen then
+                        chat.print("JavaMon could not pause "..target.species..": "..tostring(output))
+                        lastEncounterUUID=nil
+                        return
+                    end
+                    if battle==nil and page~="battle" then
+                        startBattle(target.species,target)
+                        if battle then
+                            battle.aiFrozen=true
+                            chat.print("A wild "..target.species.." appeared! Its movement is paused during battle.")
+                        else
+                            setWildMobAI(target,false)
+                        end
+                    else
+                        setWildMobAI(target,false)
+                    end
+                end)
+                return
+            end
+        end
     end
-
-    -- Automatic encounters are for hostile mobs only.
-    if not hostileMobs[target.type] then
-        lastEncounterUUID = nil
-        return
-    end
-
-    -- Do not repeatedly start encounters with the same targeted mob.
-    if target.uuid and target.uuid == lastEncounterUUID then
-        return
-    end
-
-    if not mobCanSeePlayer(target) then return end
-
-    lastEncounterUUID = target.uuid
-
-    startBattle(target.species,target)
-    chat.print("A wild "..target.species.." appeared!")
 end)
 
 -- -------------------------
@@ -2547,7 +2584,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.1 loaded!")
+chat.print("JavaMon 0.8.3 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
