@@ -1,3 +1,7 @@
+## 0.7.3
+- Changed wild battle XP rewards to half the XP threshold required to advance from the defeated wild mob's level.
+- Kept scripted/demo battle rewards at 20 XP.
+
 ## 0.7.2
 - Fixed the JavaBall model file location: `items.register` resolves `models/item/javaball.json` from the mod package root, not from `assets/javamon/`.
 - Kept the white Shulker Box model parent and all JavaBall behavior unchanged.
