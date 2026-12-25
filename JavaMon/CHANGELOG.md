@@ -1,3 +1,7 @@
+## 0.7.2
+- Fixed the JavaBall model file location: `items.register` resolves `models/item/javaball.json` from the mod package root, not from `assets/javamon/`.
+- Kept the white Shulker Box model parent and all JavaBall behavior unchanged.
+
 ## 0.7.1
 - Changed the JavaBall visual to use Minecraft's white Shulker Box item model through a bundled model override.
 - Kept JavaBall stack size at 32 and preserved its existing capture behavior and item settings.
