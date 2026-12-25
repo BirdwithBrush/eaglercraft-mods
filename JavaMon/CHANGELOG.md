@@ -1,3 +1,7 @@
+## 0.7.1
+- Changed the JavaBall visual to use Minecraft's white Shulker Box item model through a bundled model override.
+- Kept JavaBall stack size at 32 and preserved its existing capture behavior and item settings.
+
 ## 0.7.0
 - Increased JavaBall stack size from 16 to 32.
 - Kept the Minecraft Jigsaw Block item model and existing snowball-like use handling, capture logic, rarity, cooldown, tooltip and crafting recipe.
