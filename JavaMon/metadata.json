@@ -9,7 +9,7 @@
   "name": "JavaMon",
   "description": "Mob collection and turn-based battles for Eaglercraft. Includes learnable moves, move management, wild level variation and Villager evolution.",
   "minecraft": ["26.3"],
-  "version": "0.5.5",
+  "version": "0.5.7",
   "permissions": [
     "commands"
   ]
