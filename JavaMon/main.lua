@@ -1095,18 +1095,40 @@ local function removeWildMob(target,callback)
         end
 
         local function killAndRestore(lootDisabled)
-            commands.run(positioned.."kill "..selector,function(killed,killOutput)
+            local function restoreAndFinish(killed,killOutput)
                 local function finish()
                     if callback then callback(killed,killOutput) end
                 end
 
                 if lootDisabled and previousValue then
-                    commands.run("gamerule doMobLoot "..previousValue,function()
+                    commands.run("gamerule doMobLoot "..previousValue,function(restored,restoreOutput)
+                        if not restored then
+                            chat.print("JavaMon warning: could not restore doMobLoot: "..tostring(restoreOutput))
+                        end
                         finish()
                     end)
                 else
                     finish()
                 end
+            end
+
+            commands.run(positioned.."kill "..selector,function(killed,killOutput)
+                if killed then
+                    restoreAndFinish(true,killOutput)
+                    return
+                end
+
+                -- Retry with a larger radius if the mob moved or its hitbox
+                -- was outside the first selector's range.
+                local retryRadius = currentTarget.type == "minecraft:wither" and 24 or 8
+                local retrySelector = string.format(
+                    "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
+                    currentTarget.type,
+                    retryRadius
+                )
+                commands.run(positioned.."kill "..retrySelector,function(retryOK,retryOutput)
+                    restoreAndFinish(retryOK,retryOutput or killOutput)
+                end)
             end)
         end
 
