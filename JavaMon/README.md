@@ -1,13 +1,13 @@
-# JavaMon 0.9.4
+# JavaMon 0.9.5
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
-- Version 0.9.4: Ender Dragon mounts move faster, and their heading continuously follows the player's facing direction. Forward/backward flight follows that heading; A/D no longer independently steer the dragon.
+- Version 0.9.5: all flying mounts continuously face the player's direction, and W/S flight follows that heading. Forward flight speed is increased to 1.18; A/D no longer independently steer flying mounts.
 - Version 0.9.3: flying mounts now update at a faster 0.06-second cadence with smaller movement and steering steps. Movement commands wait for the previous command to finish, preventing queued teleports from causing delayed, jerky controls. Ground mounts keep their previous movement cadence and speeds.
 - Version 0.9.2: flight controls are restricted to naturally flying mount species (Happy Ghast, Ghast, Ender Dragon, Phantom and Wither); mount movement batches steering and movement into one command.
 - Version 0.9.1: any known mob in your Party or Storage can be summoned if its species is physically suitable for carrying a rider; mobs added with `/javamonadd` are eligible too. The existing mount-eligible species list remains in force.
-- Version 0.9.0: mount eligibility is limited to suitably large species (including Iron Golems); small humanoid mobs such as Zombies cannot carry riders. Happy Ghasts, Ghasts, Ender Dragons, Phantoms and Withers support directional flight: W/S move, A/D steer, Space rises, Ctrl descends, and Shift dismounts. Every mount keeps its visible species-and-level name tag.
+- Version 0.9.0: mount eligibility is limited to suitably large species (including Iron Golems); small humanoid mobs such as Zombies cannot carry riders. Happy Ghasts, Ghasts, Ender Dragons, Phantoms and Withers support directional flight: W/S move relative to the player's facing direction, Space rises, Ctrl descends, and Shift dismounts. All flying mounts face the player's direction; A/D do not independently steer them. Every mount keeps its visible species-and-level name tag.
 - Version 0.8.7: wild mobs defeated in JavaMon battles now drop their normal Minecraft loot (subject to the world's `doMobLoot` gamerule); captured mobs still produce no drops or XP.
 - Version 0.8.6: failed mob-pause commands no longer print repeated chat errors or retry continuously for the same encountered mob.
 - Version 0.8.5: both the player and the wild mob receive Resistance V and Slowness X for the battle; both effects are cleared when the battle ends.
