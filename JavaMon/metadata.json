@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "authors": [
+    "JavaMon Team"
+  ],
+  "icon": "icon.png",
+  "id": "javamon",
+  "main": "main.lua",
+  "name": "JavaMon",
+  "version": "0.4.1",
+  "permissions": [
+    "commands"
+  ]
+}
