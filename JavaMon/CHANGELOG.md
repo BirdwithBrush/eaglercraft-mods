@@ -1,3 +1,7 @@
+## 0.5.4
+- Changed level-up XP requirements to an exponential curve: 20 × 2^(level−1).
+- The XP progress display now shows the same requirement used by the level-up system.
+
 ## 0.5.3
 - Added variable wild mob levels based on the party's average level (±3, clamped to levels 1–50).
 - Wild battle HP, stats, speed and damage use the rolled encounter level.
