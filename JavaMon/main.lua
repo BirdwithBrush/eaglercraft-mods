@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.9.2
+-- JAVAMON 0.9.3
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -581,6 +581,8 @@ local MOUNT_TAG = "javamon_active_mount"
 local activeMountName = nil
 local activeMountCanFly = false
 local mountBusy = false
+local mountMovePending = false
+local mountControlTick = 0
 local getLevel
 
 -- Only larger creatures with a plausible rider-carrying build are mountable.
@@ -710,10 +712,10 @@ local function summonMount(name)
     end)
 end
 
--- Mount movement is throttled and combined into one command per update.
--- The previous 20 Hz loop could issue several separate commands every frame,
--- causing command-queue lag when steering and moving simultaneously.
-timer.every(0.12,function()
+-- Flight gets a faster control cadence than ground mounts.
+-- Commands are sent only when the previous movement command has completed,
+-- preventing a backlog of teleports from making steering feel delayed.
+timer.every(0.06,function()
     if not activeMountName or not world.exists() or game.isPaused() or mountBusy then return end
     if keys.isDown("left.shift") or keys.isDown("right.shift") then
         local dismountedName=activeMountName
@@ -721,6 +723,10 @@ timer.every(0.12,function()
         chat.print("Dismounted "..tostring(dismountedName)..".")
         return
     end
+
+    mountControlTick=mountControlTick+1
+    if not activeMountCanFly and mountControlTick%2==1 then return end
+    if mountMovePending then return end
 
     local forward=keys.isDown("w")
     local backward=keys.isDown("s")
@@ -732,15 +738,28 @@ timer.every(0.12,function()
     local localY="0"
     local localZ="0"
     local yaw="~"
-    if rise and not descend then localY="0.18"
-    elseif descend and not rise then localY="-0.18" end
-    if forward and not backward then localZ="0.22"
-    elseif backward and not forward then localZ="-0.16" end
-    if left and not right then yaw="~-7"
-    elseif right and not left then yaw="~7" end
+    if activeMountCanFly then
+        if rise and not descend then localY="0.15"
+        elseif descend and not rise then localY="-0.15" end
+        if forward and not backward then localZ="0.18"
+        elseif backward and not forward then localZ="-0.14" end
+        if left and not right then yaw="~-4.5"
+        elseif right and not left then yaw="~4.5" end
+    else
+        if forward and not backward then localZ="0.22"
+        elseif backward and not forward then localZ="-0.16" end
+        if left and not right then yaw="~-7"
+        elseif right and not left then yaw="~7" end
+    end
 
     if localY~="0" or localZ~="0" or yaw~="~" then
-        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^"..localY.." ^"..localZ.." "..yaw.." ~")
+        mountMovePending=true
+        commands.run(
+            "execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^"..localY.." ^"..localZ.." "..yaw.." ~",
+            function()
+                mountMovePending=false
+            end
+        )
     end
 end)
 
