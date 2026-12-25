@@ -1,3 +1,6 @@
+## 0.6.8
+- Changed the JavaBall visual to use Minecraft's Test Instance Block item model; retained its existing item behavior, stack size, rarity, cooldown, tooltip, capture logic and recipe.
+
 ## 0.6.7
 - Added a Throw JavaBall button to active wild battles, with inventory-aware disabled state and automatic battle-screen refresh after an attempt.
 
