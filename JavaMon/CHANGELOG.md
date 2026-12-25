@@ -1,3 +1,7 @@
+## 0.7.8
+- Fixed Move Manager layout: equipped-slot replacement buttons now appear above the scrollable learned-move list, keeping them accessible.
+- Made move selection fall back to the selected list index if the list callback omits its item argument.
+
 ## 0.7.7
 - Fixed wild mob removal so a rejected death-loot data change no longer prevents the kill command from running.
 - Increased the target selector radius for Withers to account for their larger hitbox.
