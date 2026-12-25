@@ -1014,6 +1014,7 @@ local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
     end) end
 end
 local hasHeldJavaBall
+local mobCanSeePlayer
 
 local function findTargetByUUID(uuid)
     if not uuid then return nil end
@@ -1372,7 +1373,7 @@ local transparentSightBlocks = {
     ["minecraft:snow"]=true,["minecraft:torch"]=true,["minecraft:wall_torch"]=true,
     ["minecraft:vine"]=true,["minecraft:glow_lichen"]=true
 }
-local function mobCanSeePlayer(target)
+mobCanSeePlayer = function(target)
     if not target or not player.exists() then return false end
     local px,py,pz = player.eyePos()
     local mx,my,mz = target.x,target.y+1.0,target.z
