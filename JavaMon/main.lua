@@ -204,9 +204,9 @@ local species = {
 
 -- Expanded vanilla roster. Baby variants are intentionally omitted.
 local extraSpecies = {
-    Husk={"Ghost","Ground"}, Drowned={"Water","Ghost"}, Stray={"Ice","Ghost"},
+    Husk={"Ghost","Ground"}, Drowned={"Water","Ghost"}, Stray={"Ice","Ghost"}, CaveSpider={"Bug","Poison"},
     Bogged={"Grass","Poison"}, Parched={"Ground","Ghost"}, WitherSkeleton={"Ghost","Fire"},
-    ZombieVillager={"Ghost","Poison"}, ZombifiedPiglin={"Ghost","Fire"},
+    ZombieVillager={"Ghost","Poison"}, ZombiePiglin={"Ghost","Fire"},
     Piglin={"Dark","Fire"}, PiglinBrute={"Dark","Fighting"}, Hoglin={"Normal","Fighting"},
     Zoglin={"Ghost","Fighting"}, Blaze={"Fire"}, Ghast={"Ghost","Flying"},
     MagmaSlime={"Fire"}, Strider={"Fire","Ground"}, Enderman={"Dark","Psychic"},
@@ -217,7 +217,7 @@ local extraSpecies = {
     Axolotl={"Water"}, Bat={"Flying"}, Bee={"Bug","Flying"}, Camel={"Ground"},
     Cat={"Normal"}, Donkey={"Ground"}, Fox={"Normal"}, Frog={"Water"}, Goat={"Normal"},
     Horse={"Normal"}, Llama={"Normal"}, Mule={"Ground"}, Ocelot={"Normal"},
-    Panda={"Normal"}, Parrot={"Flying"}, PolarBear={"Ice"}, Rabbit={"Normal"},
+    Panda={"Normal"}, Parrot={"Flying"}, PolarBear={"Ice"}, Rabbit={"Normal"}, Allay={"Fairy","Flying"}, Armadillo={"Normal"}, Creaking={"Ghost","Grass"}, HappyGhast={"Ghost","Flying"},
     Sniffer={"Grass"}, Squid={"Water"}, GlowSquid={"Water","Psychic"},
     Tadpole={"Water"}, Turtle={"Water","Ground"}, Wolf={"Normal"}, Dolphin={"Water"},
     Pufferfish={"Water","Poison"}, Salmon={"Water"}, Cod={"Water"}, TropicalFish={"Water"},
@@ -344,16 +344,18 @@ local function getLearnset(name)
 end
 
 -- Minecraft entity IDs mapped to JavaMon species.
+species.ElderGuardian.legendary=true
+
 local mobMap = {
     ["minecraft:zombie"]="Zombie",["minecraft:skeleton"]="Skeleton",
     ["minecraft:creeper"]="Creeper",["minecraft:cow"]="Cow",["minecraft:pig"]="Pig",
     ["minecraft:sheep"]="Sheep",["minecraft:chicken"]="Chicken",["minecraft:spider"]="Spider",
     ["minecraft:cave_spider"]="CaveSpider",["minecraft:villager"]="Villager",
-    ["minecraft:iron_golem"]="IronGolem",["minecraft:witch"]="Witch",
+    ["minecraft:iron_golem"]="IronGolem",["minecraft:witch"]="Witch",["minecraft:mooshroom"]="Mooshroom",["minecraft:illusioner"]="Illusioner",
     ["minecraft:husk"]="Husk",["minecraft:drowned"]="Drowned",["minecraft:stray"]="Stray",
     ["minecraft:bogged"]="Bogged",["minecraft:parched"]="Parched",
     ["minecraft:wither_skeleton"]="WitherSkeleton",["minecraft:zombie_villager"]="ZombieVillager",
-    ["minecraft:zombified_piglin"]="ZombifiedPiglin",["minecraft:piglin"]="Piglin",
+    ["minecraft:zombified_piglin"]="ZombiePiglin",["minecraft:piglin"]="Piglin",
     ["minecraft:piglin_brute"]="PiglinBrute",["minecraft:hoglin"]="Hoglin",
     ["minecraft:zoglin"]="Zoglin",["minecraft:blaze"]="Blaze",["minecraft:ghast"]="Ghast",
     ["minecraft:magma_cube"]="MagmaSlime",["minecraft:strider"]="Strider",
@@ -363,7 +365,7 @@ local mobMap = {
     ["minecraft:elder_guardian"]="ElderGuardian",["minecraft:evoker"]="Evoker",
     ["minecraft:vindicator"]="Vindicator",["minecraft:pillager"]="Pillager",
     ["minecraft:ravager"]="Ravager",["minecraft:vex"]="Vex",["minecraft:shulker"]="Shulker",
-    ["minecraft:breeze"]="Breeze",["minecraft:axolotl"]="Axolotl",["minecraft:bat"]="Bat",
+    ["minecraft:breeze"]="Breeze",["minecraft:axolotl"]="Axolotl",["minecraft:bat"]="Bat",["minecraft:allay"]="Allay",["minecraft:armadillo"]="Armadillo",["minecraft:creaking"]="Creaking",["minecraft:happy_ghast"]="HappyGhast",
     ["minecraft:bee"]="Bee",["minecraft:camel"]="Camel",["minecraft:cat"]="Cat",
     ["minecraft:donkey"]="Donkey",["minecraft:fox"]="Fox",["minecraft:frog"]="Frog",
     ["minecraft:goat"]="Goat",["minecraft:horse"]="Horse",["minecraft:llama"]="Llama",
@@ -561,7 +563,7 @@ local evolutionRules={
     Zombie={{to="Husk",level=25},{to="Drowned",level=25}},
     Skeleton={{to="Stray",level=25},{to="Bogged",level=25},{to="Parched",level=25},{to="WitherSkeleton",level=25}},
     Pig={{to="Hoglin",level=25},{to="Piglin",level=25}},
-    Piglin={{to="PiglinBrute",level=35},{to="ZombifiedPiglin",level=35}},
+    Piglin={{to="PiglinBrute",level=35},{to="ZombiePiglin",level=35}},
     Cow={{to="Mooshroom",level=25}},
     Creeper={{to="Charged Creeper",level=25,weather="rain"}},
     CaveSpider={{to="Spider",level=20}},
@@ -623,6 +625,27 @@ local function tryEvolve(name)
     local chosen=eligible[math.random(1,#eligible)]
     evolveSpecies(name,chosen.to)
     return chosen.to
+end
+
+local function checkOwnedEvolutions()
+    local names={}
+    local seen={}
+    for _,list in ipairs({storage.party,storage.box}) do
+        for _,name in ipairs(list) do
+            if not seen[name] then
+                seen[name]=true
+                table.insert(names,name)
+            end
+        end
+    end
+    for _,name in ipairs(names) do
+        local count=0
+        local nextName=tryEvolve(name)
+        while nextName and count<4 do
+            count=count+1
+            nextName=tryEvolve(nextName)
+        end
+    end
 end
 
 local function isInParty(name)
@@ -1297,6 +1320,7 @@ on("tick",function()
     end
 
     if not world.exists() then return end
+    checkOwnedEvolutions()
     if battle ~= nil then return end
     if page == "battle" then return end
 
