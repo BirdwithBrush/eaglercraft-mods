@@ -1,5 +1,12 @@
 # JavaMon changelog
 
+## 0.5.1
+
+- Rebound JavaBall throwing to **O**.
+- Press O while holding a JavaBall in either hand to capture the mob you're looking at, including passive Villagers.
+- The O key also attempts capture during an active wild battle.
+
+
 ## 0.5.0
 
 - Added Villager as a capturable passive species.
