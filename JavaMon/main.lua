@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.1
+-- JAVAMON 0.8.2
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1018,10 +1018,14 @@ local function removeWildMob(target,callback)
 
     local currentTarget = target
 
+    -- Bosses, especially the Ender Dragon, can travel far from their
+    -- encounter position during a turn-based battle. Search a wider area.
+    local isDragon = target.type == "minecraft:ender_dragon"
+    local entities = world.entities(isDragon and 256 or 64)
+
     -- Wild mobs can move during a battle, so refresh their coordinates
     -- by UUID before trying to remove them.
     if target.uuid then
-        local entities = world.entities(64)
         local found = nil
 
         if entities then
@@ -1034,17 +1038,22 @@ local function removeWildMob(target,callback)
         end
 
         if not found then
-            if callback then callback(false,"The targeted mob could not be found nearby") end
-            return
+            -- The Ender Dragon can leave the normal entity-query radius while
+            -- the battle is running. Fall back to its last known coordinates;
+            -- the expanded kill selector below will search around that point.
+            if not isDragon then
+                if callback then callback(false,"The targeted mob could not be found nearby") end
+                return
+            end
         end
 
-        currentTarget = {
+        if found then currentTarget = {
             type=found.type,
             x=found.x,
             y=found.y,
             z=found.z,
             uuid=found.uuid
-        }
+        } end
     end
 
     if not currentTarget.x or not currentTarget.y or not currentTarget.z then
@@ -1054,7 +1063,8 @@ local function removeWildMob(target,callback)
 
     -- Use a forgiving radius because entity coordinates can shift between
     -- the battle starting and the removal command being processed.
-    local selectorRadius = currentTarget.type == "minecraft:wither" and 16 or 4
+    local selectorRadius = currentTarget.type == "minecraft:ender_dragon" and 128
+        or (currentTarget.type == "minecraft:wither" and 16 or 4)
     local selector = string.format(
         "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
         currentTarget.type,
@@ -1120,7 +1130,8 @@ local function removeWildMob(target,callback)
 
                 -- Retry with a larger radius if the mob moved or its hitbox
                 -- was outside the first selector's range.
-                local retryRadius = currentTarget.type == "minecraft:wither" and 24 or 8
+                local retryRadius = currentTarget.type == "minecraft:ender_dragon" and 256
+                    or (currentTarget.type == "minecraft:wither" and 24 or 8)
                 local retrySelector = string.format(
                     "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
                     currentTarget.type,
@@ -1200,7 +1211,14 @@ local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
     if fromBattle then healthRatio=battle.enemyHP/math.max(1,battle.enemyMaxHP)
     elseif target.health and target.maxHealth and target.maxHealth>0 then healthRatio=target.health/target.maxHealth end
     local chance=0.30+((1-math.max(0,math.min(1,healthRatio)))*0.65)-(captureLevel*0.004)
-    chance=math.max(0.10,math.min(0.90,chance))
+    local isBoss = name=="EnderDragon" or name=="Wither" or name=="Warden"
+    if isBoss then
+        -- Boss Mobs are deliberately harder to catch, but never impossible:
+        -- even at full HP and high levels, the chance cannot fall below 5%.
+        chance=math.max(0.05,math.min(0.90,chance*0.5))
+    else
+        chance=math.max(0.10,math.min(0.90,chance))
+    end
     local function resolveThrow()
         if math.random()>=chance then
             chat.print(name..' broke free of the JavaBall!')
@@ -1410,8 +1428,13 @@ local function finishBattle()
         " (Lv."..battle.enemyLevel..") was defeated. You gained "..xpReward.." XP!"
 
     if battle.wildTarget then
-        removeWildMob(battle.wildTarget)
+        local defeatedTarget = battle.wildTarget
         battle.wildTarget = nil
+        removeWildMob(defeatedTarget,function(removed,output)
+            if not removed then
+                chat.print("JavaMon: could not remove defeated "..battle.enemyName..": "..tostring(output))
+            end
+        end)
     end
 end
 
