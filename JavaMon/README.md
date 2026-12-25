@@ -1,4 +1,4 @@
-# JavaMon 0.6.9
+# JavaMon 0.7.0
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -7,7 +7,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Responsive menu reflow for different client window sizes and GUI scales.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
-- JavaBalls use the 3D Jigsaw Block model while retaining their custom capture behavior, snowball-like use handling, stack size, rarity and cooldown.
+- JavaBalls use the 3D Jigsaw Block model while retaining their custom capture behavior, snowball-like use handling, stack size of 32, rarity and cooldown.
 - JavaBall capture and wild battles for supported mobs, including a Throw JavaBall button during wild battles; captured mobs are removed without dropping items or XP.
 - Pokémon's 18-type system, dual typing, type effectiveness, immunities and STAB.
 - Generated signature moves for new species, plus shared type moves.
