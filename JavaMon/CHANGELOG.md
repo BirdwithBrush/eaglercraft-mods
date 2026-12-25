@@ -1,3 +1,6 @@
+## 0.6.7
+- Added a Throw JavaBall button to active wild battles, with inventory-aware disabled state and automatic battle-screen refresh after an attempt.
+
 ## 0.6.6
 - Prevented captured mobs from dropping their normal loot or XP by assigning an empty death loot table before removal.
 
