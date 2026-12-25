@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.5
+-- JAVAMON 0.7.6
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -44,6 +44,7 @@ local MAX_PARTY = 3
 local page = "home"
 local selectedMon = nil
 local selectedDexName = "Allay"
+local selectedMoveToEquip = nil
 local battle = nil
 local encounterTimer = 0
 local encounterMessage = ""
@@ -1469,7 +1470,7 @@ local function openMenu()
             })
 
             styledLabel({
-                text="VERSION 0.6.5  /  MOB COLLECTION",
+                text="VERSION 0.7.6  /  MOB COLLECTION",
                 centered=true
             })
 
@@ -1631,6 +1632,7 @@ local function openMenu()
                 s:button({
                     text="Manage Moves",
                     onClick=function()
+                        selectedMoveToEquip = nil
                         page="move_manage"
                         s:rebuild()
                     end
@@ -1641,40 +1643,78 @@ local function openMenu()
                 local mon = selectedMon
                 local equipped = getMoves(mon)
                 local learned = storage.learnedMoves[mon] or {}
+                local moveItems = {}
+                local selectedMove = nil
 
-                styledLabel({text=mon.." - MOVE MANAGEMENT"})
-                styledLabel({text="Equipped moves (maximum 4)"})
-                for slot,moveName in ipairs(equipped) do
-                    styledLabel({text=slot..". "..moveName})
-                end
-
-                styledLabel({text="LEARNED MOVES"})
                 for _,moveName in ipairs(learned) do
-                    local isEquipped = false
-                    for _,equippedName in ipairs(equipped) do
-                        if equippedName == moveName then isEquipped = true end
-                    end
                     local move = findMove(mon,moveName)
                     if move then
-                        styledLabel({text=move.name.." | "..move.category.." | Power: "..move.power})
-                        if not isEquipped then
-                            for slot=1,#equipped do
-                                local replaceSlot = slot
-                                s:button({
-                                    text="Replace slot "..slot.." with "..moveName,
-                                    onClick=function()
-                                        if equipMove(mon,moveName,replaceSlot) then
-                                            chat.print(mon.." equipped "..moveName.."!")
-                                        end
-                                        s:rebuild()
+                        local isEquipped = false
+                        for _,equippedName in ipairs(equipped) do
+                            if equippedName == moveName then isEquipped = true break end
+                        end
+                        table.insert(moveItems,{
+                            title=move.name,
+                            subtitle=move.category.." | Power: "..move.power..(isEquipped and " | EQUIPPED" or " | LEARNED"),
+                            color=isEquipped and "#FFAAAAAA" or "#FFE0E0E0",
+                            data=moveName
+                        })
+                    end
+                end
+
+                styledLabel({text=mon.." - MOVE MANAGEMENT"})
+                styledLabel({text="EQUIPPED MOVES (MAXIMUM 4)"})
+                for slot=1,4 do
+                    local moveName = equipped[slot]
+                    styledLabel({text=slot..". "..(moveName or "[Empty]")})
+                end
+
+                styledLabel({text="LEARNED MOVES  |  Select a move to manage"})
+                s:list({
+                    items=moveItems,
+                    height=math.max(72,math.min(150,math.floor((s.height or game.height())*0.22))),
+                    itemHeight=math.max(18,math.min(22,math.floor((s.height or game.height())*0.035))),
+                    onSelect=function(index,item)
+                        if item and item.data then
+                            selectedMoveToEquip = item.data
+                            s:rebuild()
+                        end
+                    end
+                })
+
+                local selectedMoveName = selectedMoveToEquip
+                local selectedMoveData = selectedMoveName and findMove(mon,selectedMoveName) or nil
+                if selectedMoveData then
+                    local alreadyEquipped = false
+                    for _,equippedName in ipairs(equipped) do
+                        if equippedName == selectedMoveName then alreadyEquipped = true break end
+                    end
+
+                    styledLabel({text="SELECTED: "..selectedMoveName})
+                    styledLabel({text=selectedMoveData.category.." | Power: "..selectedMoveData.power})
+                    if alreadyEquipped then
+                        styledLabel({text="This move is already equipped."})
+                    elseif #equipped == 0 then
+                        styledLabel({text="No equipped slots are available to replace."})
+                    else
+                        styledLabel({text="CHOOSE A SLOT TO REPLACE"})
+                        for slot=1,#equipped do
+                            local replaceSlot = slot
+                            s:button({
+                                text="Replace slot "..slot.." ("..equipped[slot]..")",
+                                onClick=function()
+                                    if equipMove(mon,selectedMoveName,replaceSlot) then
+                                        chat.print(mon.." equipped "..selectedMoveName.."!")
+                                        selectedMoveToEquip = nil
                                     end
-                                })
-                            end
+                                    s:rebuild()
+                                end
+                            })
                         end
                     end
                 end
 
-                styledLabel({text="New moves unlock as your mob levels up. You can swap them in here at any time."})
+                styledLabel({text="New moves unlock as your mob levels up. Select one from the scrollable list to replace an equipped move."})
 
             -- STORAGE
             elseif page == "storage" then
@@ -2209,7 +2249,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.5 loaded!")
+chat.print("JavaMon 0.7.6 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
