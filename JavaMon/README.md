@@ -1,4 +1,4 @@
-# JavaMon 0.5.8
+# JavaMon 0.5.9
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -22,9 +22,9 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 | JavaMon | Pokémon typing |
 |---|---|
-| Zombit | Ghost / Poison |
-| Skelshot | Ghost |
-| Creevolt | Electric |
+| Zombie | Ghost / Poison |
+| Skeleton | Ghost |
+| Creeper | Electric |
 | Cow | Normal |
 | Pig | Normal |
 | Sheep | Grass |
@@ -39,7 +39,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Press **P** to open the JavaMon menu.
 - Hold a JavaBall in your main hand or offhand and press **O** to throw it at the mob you're looking at.
 - Use **/javamon** to open the menu.
-- Use **/javamonbattle Skelshot** for a battle demo.
+- Use **/javamonbattle Skeleton** for a battle demo.
 - Craft JavaBalls to capture eligible mobs.
 
 ## Notes
