@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.8
+-- JAVAMON 0.5.9
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -7,7 +7,7 @@
 -- STORAGE
 -- -------------------------
 
-storage.party = storage.party or {"Zombit"}
+storage.party = storage.party or {"Zombie"}
 storage.box = storage.box or {}
 storage.levels = storage.levels or {}
 storage.xp = storage.xp or {}
@@ -15,6 +15,30 @@ storage.hp = storage.hp or {}
 storage.learnedMoves = storage.learnedMoves or {}
 storage.equippedMoves = storage.equippedMoves or {}
 storage.encounters = storage.encounters ~= false
+
+-- Rename the original custom JavaMon labels to their Minecraft mob names.
+-- Migrate existing saves so previously collected mobs and progression are preserved.
+local legacyNames = {
+    Zombit="Zombie",
+    Skelshot="Skeleton",
+    Creevolt="Creeper"
+}
+for oldName,newName in pairs(legacyNames) do
+    for _,list in ipairs({storage.party,storage.box}) do
+        for i,name in ipairs(list) do
+            if name == oldName then list[i] = newName end
+        end
+    end
+    for _,bucket in ipairs({
+        storage.levels,storage.xp,storage.hp,
+        storage.learnedMoves,storage.equippedMoves
+    }) do
+        if bucket[newName] == nil and bucket[oldName] ~= nil then
+            bucket[newName] = bucket[oldName]
+        end
+        bucket[oldName] = nil
+    end
+end
 
 local MAX_PARTY = 3
 local page = "home"
@@ -33,7 +57,7 @@ end
 -- -------------------------
 
 local species = {
-    Zombit = {
+    Zombie = {
         types={"Ghost","Poison"}, hp=55, attack=65, defense=60,
         specialAttack=35, specialDefense=45, speed=35,
         moves={
@@ -46,7 +70,7 @@ local species = {
         }
     },
 
-    Skelshot = {
+    Skeleton = {
         types={"Ghost","Poison"}, hp=45, attack=55, defense=40,
         specialAttack=65, specialDefense=50, speed=65,
         moves={
@@ -59,7 +83,7 @@ local species = {
         }
     },
 
-    Creevolt = {
+    Creeper = {
         types={"Electric"}, hp=50, attack=70, defense=45,
         specialAttack=75, specialDefense=45, speed=55,
         moves={
@@ -228,11 +252,11 @@ local sharedTypeMoves = {
 }
 
 local function getTypes(name)
-    return (species[name] or species.Zombit).types
+    return (species[name] or species.Zombie).types
 end
 
 local function getLearnset(name)
-    local data = species[name] or species.Zombit
+    local data = species[name] or species.Zombie
     local result = {}
     local seen = {}
 
@@ -259,9 +283,9 @@ end
 
 -- Minecraft entity IDs mapped to JavaMon species.
 local mobMap = {
-    ["minecraft:zombie"]="Zombit",
-    ["minecraft:skeleton"]="Skelshot",
-    ["minecraft:creeper"]="Creevolt",
+    ["minecraft:zombie"]="Zombie",
+    ["minecraft:skeleton"]="Skeleton",
+    ["minecraft:creeper"]="Creeper",
     ["minecraft:cow"]="Cow",
     ["minecraft:pig"]="Pig",
     ["minecraft:sheep"]="Sheep",
@@ -315,7 +339,7 @@ local function xpForNextLevel(level)
 end
 
 local function getStats(name,levelOverride)
-    local base = species[name] or species.Zombit
+    local base = species[name] or species.Zombie
     local level = levelOverride or getLevel(name)
 
     return {
@@ -949,7 +973,7 @@ local function hasOtherUsableMember(current)
 end
 
 local function startBattle(enemyName,wildTarget)
-    enemyName = enemyName or "Skelshot"
+    enemyName = enemyName or "Skeleton"
 
     if not knownSpecies(enemyName) then
         chat.print("Unknown opponent!")
@@ -1233,7 +1257,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.8",
+                text="Version 0.5.9",
                 centered=true
             })
 
@@ -1271,7 +1295,7 @@ local function openMenu()
                 s:button({
                     text="Battle Demo",
                     onClick=function()
-                        startBattle("Skelshot")
+                        startBattle("Skeleton")
                         s:rebuild()
                     end
                 })
@@ -1451,7 +1475,7 @@ local function openMenu()
 
                 for _,name in ipairs(storage.box) do
                     s:label({
-                        text=name.." Lv."..getLevel(name)..
+                        text=(name == "IronGolem" and "Iron Golem" or name).." Lv."..getLevel(name)..
                             " HP "..getHP(name).."/"..getMaxHP(name)
                     })
                 end
@@ -1474,7 +1498,7 @@ local function openMenu()
                         and "OWNED" or "UNDISCOVERED"
 
                     s:label({
-                        text=name.." - "..table.concat(data.types,"/").." - "..status
+                        text=(name == "IronGolem" and "Iron Golem" or name).." - "..table.concat(data.types,"/").." - "..status
                     })
                 end
 
@@ -1487,7 +1511,7 @@ local function openMenu()
                 local playerStats = getStats(battle.playerName)
 
                 s:label({
-                    text="WILD "..battle.enemyName..
+                    text="WILD "..(battle.enemyName == "IronGolem" and "Iron Golem" or battle.enemyName)..
                         " - LEVEL "..battle.enemyLevel
                 })
 
@@ -1497,7 +1521,7 @@ local function openMenu()
                 })
 
                 s:label({
-                    text="YOUR "..battle.playerName..
+                    text="YOUR "..(battle.playerName == "IronGolem" and "Iron Golem" or battle.playerName)..
                         " - LEVEL "..getLevel(battle.playerName)
                 })
 
@@ -1689,7 +1713,7 @@ commands.register("javamon",function()
 end,"Open JavaMon menu")
 
 commands.register("javamonbattle",function(args)
-    local name = args[1] or "Skelshot"
+    local name = args[1] or "Skeleton"
 
     startBattle(name)
 
@@ -1700,7 +1724,7 @@ commands.register("javamonadd",function(args)
     local name = args[1]
 
     if not name then
-        chat.print("Usage: /javamonadd Zombit")
+        chat.print("Usage: /javamonadd Zombie")
         return
     end
 
@@ -1732,10 +1756,10 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.8 loaded!")
+chat.print("JavaMon 0.5.9 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
 chat.print("Wild encounters are aim-based.")
-chat.print("Use /javamonbattle Skelshot")
+chat.print("Use /javamonbattle Skeleton")
 chat.print("------------------------------")
