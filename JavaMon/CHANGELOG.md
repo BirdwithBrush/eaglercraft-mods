@@ -1,3 +1,9 @@
+## 0.7.5
+- Added editing commands for species level, XP, HP, wild level ranges, and active battle levels; /javamonadd accepts an optional level.
+- Added /javamonhelp.
+- Hostile auto-encounters now require clear line of sight within 16 blocks.
+- JavaBalls now launch as snowball projectiles and resolve captures after estimated travel time.
+
 ## 0.7.4
 - Replaced party-scaled wild levels with species-specific level ranges; Pigs now roll levels 1–13.
 - Added probabilistic JavaBall captures influenced by the target's level and remaining HP.
