@@ -1,8 +1,9 @@
-# JavaMon 0.8.6
+# JavaMon 0.8.7
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
+- Version 0.8.7: wild mobs defeated in JavaMon battles now drop their normal Minecraft loot (subject to the world's `doMobLoot` gamerule); captured mobs still produce no drops or XP.
 - Version 0.8.6: failed mob-pause commands no longer print repeated chat errors or retry continuously for the same encountered mob.
 - Version 0.8.5: both the player and the wild mob receive Resistance V and Slowness X for the battle; both effects are cleared when the battle ends.
 - Version 0.8.4: the player receives Resistance V for the entire battle; it is cleared when the battle ends through victory, capture or a full-party faint.
@@ -11,7 +12,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Version 0.8.1: strengthened defeated-mob cleanup, widened target matching, and temporarily disables mob loot around the removal command before restoring the world's original gamerule.
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
 - Fixed Move Manager selection to use the Eaglercraft list callback's actual data argument; selected moves now register before replacement.
-- Defeated wild mobs are reliably removed after battles; captured and defeated mobs have drops and XP suppressed during removal.
+- Defeated wild mobs are removed after battles and can drop their normal Minecraft loot; captured mobs are removed without drops or XP.
 - Responsive menu reflow for different client window sizes and GUI scales.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
