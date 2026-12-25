@@ -1,4 +1,16 @@
-## 0.9.2\n- Expanded flight eligibility to the naturally flying mount species: Happy Ghast, Ghast, Ender Dragon, Phantom and Wither. Ground mounts cannot use vertical flight controls.\n- Reduced mount-control command spam by lowering the update rate from 20 to about 8.3 updates per second and combining steering, forward/backward movement and vertical movement into one teleport command.\n\n## 0.9.1\n- Removed the successful-capture requirement for mounts. Any known mob owned in the Party or Storage can now be summoned, including mobs added with `/javamonadd`, provided its species is on the mount-eligible list.\n\n## 0.9.0
+## 0.9.3
+- Increased flying-mount control updates to 0.06 seconds and reduced each movement/turn step for smoother flight.
+- Added a pending-command guard so flight controls cannot build up a queue of delayed teleport commands.
+- Kept ground mounts on their previous effective 0.12-second cadence and movement speeds.
+
+## 0.9.2
+- Expanded flight eligibility to the naturally flying mount species: Happy Ghast, Ghast, Ender Dragon, Phantom and Wither. Ground mounts cannot use vertical flight controls.
+- Reduced mount-control command spam by lowering the update rate from 20 to about 8.3 updates per second and combining steering, forward/backward movement and vertical movement into one teleport command.
+
+## 0.9.1
+- Removed the successful-capture requirement for mounts. Any known mob owned in the Party or Storage can now be summoned, including mobs added with `/javamonadd`, provided its species is on the mount-eligible list.
+
+## 0.9.0
 - Added full directional flight controls for Happy Ghasts, Ghasts and Ender Dragons: W/S forward/back, A/D steering, Space to rise and Ctrl to descend.
 - Added a physical mount-eligibility list so only caught species with a suitable rider-carrying build can be mounted. Small humanoid mobs such as Zombies and Skeletons are excluded; Iron Golems and other large mounts remain eligible.
 - Preserved visible species-and-level name tags and the existing ground-mount controls.
