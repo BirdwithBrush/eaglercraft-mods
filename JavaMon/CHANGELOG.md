@@ -1,3 +1,8 @@
+## 0.5.9
+- Renamed Zombit, Skelshot and Creevolt to Zombie, Skeleton and Creeper, matching their original Minecraft mob names.
+- Added automatic save migration for existing parties, storage, levels, XP, HP and move data.
+- Display Iron Golem with its properly spaced original name.
+
 ## 0.5.8
 - Replaced JavaMon's custom types with Pokémon's 18 official types.
 - Added dual typing, the Pokémon type-effectiveness chart, type immunities and same-type attack bonus (STAB).
