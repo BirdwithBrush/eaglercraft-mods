@@ -7,7 +7,9 @@
   "id": "javamon",
   "main": "main.lua",
   "name": "JavaMon",
-  "version": "0.4.1",
+  "description": "Creature collection and turn-based battles for Eaglercraft. Includes Villager evolution.",
+  "minecraft": ["26.3"],
+  "version": "0.5.0",
   "permissions": [
     "commands"
   ]
