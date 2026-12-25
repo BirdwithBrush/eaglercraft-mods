@@ -606,9 +606,11 @@ local function mountExtraData(name)
 end
 
 local function dismissMount(silent)
+    if mountBusy then return end
+    mountBusy=true
+    activeMountName=nil
     commands.run("ride @s dismount",function()
         commands.run("kill @e[tag="..MOUNT_TAG.."]",function(ok,output)
-            activeMountName=nil
             mountBusy=false
             if not silent then
                 if ok then chat.print("Your summoned mob has been dismissed.")
@@ -636,8 +638,7 @@ local function summonMount(name)
     if mountBusy then return end
     mountBusy=true
 
-    local nbt="{Tags:{}}" -- replaced below with the required entity tag list
-    nbt="{Tags:[\\""..MOUNT_TAG.."\\"],NoAI:1b,PersistenceRequired:1b,"..mountExtraData(name).."}"
+    local nbt="{Tags:[\\""..MOUNT_TAG.."\\"],NoAI:1b,PersistenceRequired:1b,"..mountExtraData(name).."}"
     commands.run("kill @e[tag="..MOUNT_TAG.."]",function()
         commands.run("execute at @s run summon "..entityId.." ~ ~ ~ "..nbt,function(spawned,spawnOutput)
             if not spawned then
@@ -664,15 +665,14 @@ end
 timer.every(0.05,function()
     if not activeMountName or not world.exists() or game.isPaused() then return end
     if keys.isDown("left.shift") or keys.isDown("right.shift") then
+        local dismountedName=activeMountName
         dismissMount(true)
-        chat.print("Dismounted "..activeMountName..".")
+        chat.print("Dismounted "..tostring(dismountedName)..".")
         return
     end
 
-    local turning=false
     if keys.isDown("a") then
         commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~-7 ~")
-        turning=true
     end
     if keys.isDown("d") then
         commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~7 ~")
@@ -2815,6 +2815,7 @@ end,"Set an active battle level")
 
 commands.register("javamonhelp",function()
     chat.print("JavaMon: /javamon, /javamonadd <species> [level], /javamonbattle [species], /javamonheal, /javamonencounters on|off")
+    chat.print("Mounts: /javamonride <owned species>, /javamondismount. W/S move, A/D steer, Shift dismounts.")
     chat.print("Edit: /javamonsetlevel <species> <1-50>, /javamonsetxp <species> <xp>, /javamonsethp <species> <hp>")
     chat.print("Wild range: /javamonwildrange <species> <min> <max>. Battle: /javamonsetbattlelevel player|enemy <1-50>.")
 end,"Show JavaMon commands")
