@@ -7,11 +7,11 @@
   "id": "javamon",
   "main": "main.lua",
   "name": "JavaMon",
-  "description": "Responsive, compact Minecraft mob collection and turn-based battles with a side-mounted party HUD, Pokédex-style JavaDex, evolution lines and Pokémon typings.",
+  "description": "Sleek monochrome Minecraft mob collection and turn-based battles with a side-mounted party HUD, Pokédex-style JavaDex, evolution lines and Pokémon typings.",
   "minecraft": [
     "26.3"
   ],
-  "version": "0.6.4",
+  "version": "0.6.5",
   "permissions": [
     "commands"
   ]
