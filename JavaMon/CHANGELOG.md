@@ -1,3 +1,8 @@
+## 0.8.2
+- Fixed defeated Ender Dragons remaining in the world by searching a much wider area and falling back to the last known position if the dragon moves outside the entity-query radius.
+- Added a 5% minimum capture chance for Boss Mobs (Ender Dragon, Wither and Warden); their normal calculated capture chance is halved to keep them harder to catch.
+- Battle victories now report when a defeated wild mob could not be removed.
+
 ## 0.8.1
 - Fixed defeated wild mobs remaining in the world after JavaMon battles by widening target matching and strengthening the removal command.
 - Captured and battle-defeated mobs now have mob loot disabled during removal, with the world's original `doMobLoot` gamerule restored afterward.
