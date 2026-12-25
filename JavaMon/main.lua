@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.7
+-- JAVAMON 0.8.0
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -234,16 +234,168 @@ local statSeeds = {
     Rock={75,75,90,45,60,30}, Ghost={60,65,60,70,65,55}, Dragon={85,85,75,75,70,65},
     Dark={65,75,60,65,60,65}, Steel={75,80,90,55,75,35}, Fairy={65,50,65,75,80,60}
 }
-local function generatedMoves(name,types)
-    local t=types[1]
-    return {
-        {name=name.." Strike",power=20,category="physical",type=t},
-        {name=name.." Rush",power=27,category="physical",type=t},
-        {name=name.." Burst",power=30,category="special",type=t},
-        {name=name.." Wave",power=35,category="special",type=t},
-        {name=name.." Guard",power=0,category="status",effect="weaken",level=8,type=t},
-        {name=name.." Finisher",power=45,category="physical",level=15,type=t}
+-- Authentic Pokémon move pools, drawing from multiple generations.
+-- Each species receives moves matching its JavaMon type(s).
+local pokemonMovePools = {
+    Normal={
+        {name="Tackle",type="Normal",power=40,category="physical",accuracy=100,pp=35,level=1},
+        {name="Quick Attack",type="Normal",power=40,category="physical",accuracy=100,pp=30,level=6},
+        {name="Body Slam",type="Normal",power=85,category="physical",accuracy=100,pp=15,level=12},
+        {name="Hyper Beam",type="Normal",power=150,category="special",accuracy=90,pp=5,level=25},
+        {name="Growl",type="Normal",power=0,category="status",accuracy=100,pp=40,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Fire={
+        {name="Ember",type="Fire",power=40,category="special",accuracy=100,pp=25,level=1},
+        {name="Flame Charge",type="Fire",power=50,category="physical",accuracy=100,pp=20,level=6},
+        {name="Flamethrower",type="Fire",power=90,category="special",accuracy=100,pp=15,level=12},
+        {name="Fire Blast",type="Fire",power=110,category="special",accuracy=85,pp=5,level=25},
+        {name="Leer",type="Normal",power=0,category="status",accuracy=100,pp=30,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Water={
+        {name="Water Gun",type="Water",power=40,category="special",accuracy=100,pp=25,level=1},
+        {name="Aqua Jet",type="Water",power=40,category="physical",accuracy=100,pp=20,level=6},
+        {name="Surf",type="Water",power=90,category="special",accuracy=100,pp=15,level=12},
+        {name="Hydro Pump",type="Water",power=110,category="special",accuracy=80,pp=5,level=25},
+        {name="Tail Whip",type="Normal",power=0,category="status",accuracy=100,pp=30,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Electric={
+        {name="Thunder Shock",type="Electric",power=40,category="special",accuracy=100,pp=30,level=1},
+        {name="Spark",type="Electric",power=65,category="physical",accuracy=100,pp=20,level=6},
+        {name="Thunderbolt",type="Electric",power=90,category="special",accuracy=100,pp=15,level=12},
+        {name="Thunder",type="Electric",power=110,category="special",accuracy=70,pp=10,level=25},
+        {name="Thunder Wave",type="Electric",power=0,category="status",accuracy=90,pp=20,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Grass={
+        {name="Vine Whip",type="Grass",power=45,category="physical",accuracy=100,pp=25,level=1},
+        {name="Razor Leaf",type="Grass",power=55,category="physical",accuracy=95,pp=25,level=6},
+        {name="Energy Ball",type="Grass",power=90,category="special",accuracy=100,pp=10,level=12},
+        {name="Solar Beam",type="Grass",power=120,category="special",accuracy=100,pp=10,level=25},
+        {name="Growl",type="Normal",power=0,category="status",accuracy=100,pp=40,effect="weaken",level=8},
+        {name="Synthesis",type="Grass",power=0,category="status",accuracy=100,pp=5,effect="heal",level=18}
+    },
+    Ice={
+        {name="Powder Snow",type="Ice",power=40,category="special",accuracy=100,pp=25,level=1},
+        {name="Ice Shard",type="Ice",power=40,category="physical",accuracy=100,pp=30,level=6},
+        {name="Ice Beam",type="Ice",power=90,category="special",accuracy=100,pp=10,level=12},
+        {name="Blizzard",type="Ice",power=110,category="special",accuracy=70,pp=5,level=25},
+        {name="Leer",type="Normal",power=0,category="status",accuracy=100,pp=30,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Fighting={
+        {name="Low Kick",type="Fighting",power=50,category="physical",accuracy=100,pp=20,level=1},
+        {name="Brick Break",type="Fighting",power=75,category="physical",accuracy=100,pp=15,level=6},
+        {name="Close Combat",type="Fighting",power=120,category="physical",accuracy=100,pp=5,level=12},
+        {name="Focus Blast",type="Fighting",power=120,category="special",accuracy=70,pp=5,level=25},
+        {name="Leer",type="Normal",power=0,category="status",accuracy=100,pp=30,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Poison={
+        {name="Poison Sting",type="Poison",power=15,category="physical",accuracy=100,pp=35,level=1},
+        {name="Acid",type="Poison",power=40,category="special",accuracy=100,pp=30,level=6},
+        {name="Sludge Bomb",type="Poison",power=90,category="special",accuracy=100,pp=10,level=12},
+        {name="Gunk Shot",type="Poison",power=120,category="physical",accuracy=80,pp=5,level=25},
+        {name="Toxic",type="Poison",power=0,category="status",accuracy=90,pp=10,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Ground={
+        {name="Mud-Slap",type="Ground",power=20,category="special",accuracy=100,pp=10,level=1},
+        {name="Bulldoze",type="Ground",power=60,category="physical",accuracy=100,pp=20,level=6},
+        {name="Earthquake",type="Ground",power=100,category="physical",accuracy=100,pp=10,level=12},
+        {name="Drill Run",type="Ground",power=80,category="physical",accuracy=95,pp=10,level=25},
+        {name="Sand Attack",type="Ground",power=0,category="status",accuracy=100,pp=15,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Flying={
+        {name="Gust",type="Flying",power=40,category="special",accuracy=100,pp=35,level=1},
+        {name="Wing Attack",type="Flying",power=60,category="physical",accuracy=100,pp=35,level=6},
+        {name="Air Slash",type="Flying",power=75,category="special",accuracy=95,pp=15,level=12},
+        {name="Brave Bird",type="Flying",power=120,category="physical",accuracy=100,pp=15,level=25},
+        {name="Tailwind",type="Flying",power=0,category="status",accuracy=100,pp=15,effect="weaken",level=8},
+        {name="Roost",type="Flying",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Psychic={
+        {name="Confusion",type="Psychic",power=50,category="special",accuracy=100,pp=25,level=1},
+        {name="Psybeam",type="Psychic",power=65,category="special",accuracy=100,pp=20,level=6},
+        {name="Psychic",type="Psychic",power=90,category="special",accuracy=100,pp=10,level=12},
+        {name="Psyshock",type="Psychic",power=80,category="special",accuracy=100,pp=10,level=25},
+        {name="Calm Mind",type="Psychic",power=0,category="status",accuracy=100,pp=20,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Bug={
+        {name="Bug Bite",type="Bug",power=60,category="physical",accuracy=100,pp=20,level=1},
+        {name="Struggle Bug",type="Bug",power=50,category="special",accuracy=100,pp=20,level=6},
+        {name="X-Scissor",type="Bug",power=80,category="physical",accuracy=100,pp=15,level=12},
+        {name="Bug Buzz",type="Bug",power=90,category="special",accuracy=100,pp=10,level=25},
+        {name="String Shot",type="Bug",power=0,category="status",accuracy=95,pp=40,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Rock={
+        {name="Rock Throw",type="Rock",power=50,category="physical",accuracy=90,pp=15,level=1},
+        {name="Rock Tomb",type="Rock",power=60,category="physical",accuracy=95,pp=15,level=6},
+        {name="Rock Slide",type="Rock",power=75,category="physical",accuracy=90,pp=10,level=12},
+        {name="Stone Edge",type="Rock",power=100,category="physical",accuracy=80,pp=5,level=25},
+        {name="Leer",type="Normal",power=0,category="status",accuracy=100,pp=30,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Ghost={
+        {name="Astonish",type="Ghost",power=30,category="physical",accuracy=100,pp=15,level=1},
+        {name="Shadow Sneak",type="Ghost",power=40,category="physical",accuracy=100,pp=30,level=6},
+        {name="Shadow Ball",type="Ghost",power=80,category="special",accuracy=100,pp=15,level=12},
+        {name="Phantom Force",type="Ghost",power=90,category="physical",accuracy=100,pp=10,level=25},
+        {name="Confuse Ray",type="Ghost",power=0,category="status",accuracy=100,pp=10,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Dragon={
+        {name="Dragon Breath",type="Dragon",power=60,category="special",accuracy=100,pp=20,level=1},
+        {name="Dragon Claw",type="Dragon",power=80,category="physical",accuracy=100,pp=15,level=6},
+        {name="Dragon Pulse",type="Dragon",power=85,category="special",accuracy=100,pp=10,level=12},
+        {name="Outrage",type="Dragon",power=120,category="physical",accuracy=100,pp=10,level=25},
+        {name="Scary Face",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Dark={
+        {name="Bite",type="Dark",power=60,category="physical",accuracy=100,pp=25,level=1},
+        {name="Feint Attack",type="Dark",power=60,category="physical",accuracy=100,pp=20,level=6},
+        {name="Dark Pulse",type="Dark",power=80,category="special",accuracy=100,pp=15,level=12},
+        {name="Crunch",type="Dark",power=80,category="physical",accuracy=100,pp=15,level=25},
+        {name="Snarl",type="Dark",power=55,category="special",accuracy=95,pp=15,level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Steel={
+        {name="Metal Claw",type="Steel",power=50,category="physical",accuracy=95,pp=35,level=1},
+        {name="Bullet Punch",type="Steel",power=40,category="physical",accuracy=100,pp=30,level=6},
+        {name="Iron Head",type="Steel",power=80,category="physical",accuracy=100,pp=15,level=12},
+        {name="Flash Cannon",type="Steel",power=80,category="special",accuracy=100,pp=10,level=25},
+        {name="Metal Sound",type="Steel",power=0,category="status",accuracy=85,pp=40,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
+    },
+    Fairy={
+        {name="Fairy Wind",type="Fairy",power=40,category="special",accuracy=100,pp=30,level=1},
+        {name="Draining Kiss",type="Fairy",power=50,category="special",accuracy=100,pp=10,level=6},
+        {name="Moonblast",type="Fairy",power=95,category="special",accuracy=100,pp=15,level=12},
+        {name="Play Rough",type="Fairy",power=90,category="physical",accuracy=90,pp=10,level=25},
+        {name="Charm",type="Fairy",power=0,category="status",accuracy=100,pp=20,effect="weaken",level=8},
+        {name="Recover",type="Normal",power=0,category="status",accuracy=100,pp=10,effect="heal",level=18}
     }
+}
+local function generatedMoves(name,types)
+    local moves={}
+    local seen={}
+    for _,typeName in ipairs(types) do
+        for _,move in ipairs(pokemonMovePools[typeName] or pokemonMovePools.Normal) do
+            if not seen[move.name] then
+                local copy={}
+                for key,value in pairs(move) do copy[key]=value end
+                table.insert(moves,copy)
+                seen[move.name]=true
+            end
+        end
+    end
+    return moves
 end
 for name,types in pairs(extraSpecies) do
     if not species[name] then
@@ -264,56 +416,15 @@ for name,types in pairs(evolutionOnly) do
         specialAttack=s[4]+10,specialDefense=s[5]+5,speed=s[6],
         moves=generatedMoves(name,types)}
 end
+-- Replace the old placeholder/signature attacks with authentic Pokémon moves.
+for name,data in pairs(species) do
+    data.moves=generatedMoves(name,data.types)
+end
 
 
 -- Shared moves are added to every species with the matching Pokémon type.
 -- Level requirements use the same learnset progression as signature moves.
-local sharedTypeMoves = {
-    Normal = {
-        {name="Quick Attack",power=22,category="physical",type="Normal",level=6},
-        {name="Take Down",power=32,category="physical",type="Normal",level=12}
-    },
-    Ghost = {
-        {name="Astonish",power=22,category="physical",type="Ghost",level=6},
-        {name="Shadow Sneak",power=30,category="physical",type="Ghost",level=12}
-    },
-    Poison = {
-        {name="Poison Sting",power=20,category="physical",type="Poison",level=6},
-        {name="Sludge",power=32,category="special",type="Poison",level=12}
-    },
-    Electric = {
-        {name="Thunder Shock",power=24,category="special",type="Electric",level=6},
-        {name="Spark",power=34,category="physical",type="Electric",level=12}
-    },
-    Grass = {
-        {name="Razor Leaf",power=26,category="physical",type="Grass",level=6},
-        {name="Mega Drain",power=32,category="special",type="Grass",level=12}
-    },
-    Flying = {
-        {name="Gust",power=22,category="special",type="Flying",level=6},
-        {name="Aerial Ace",power=32,category="physical",type="Flying",level=12}
-    },
-    Bug = {
-        {name="Bug Bite",power=24,category="physical",type="Bug",level=6},
-        {name="Bug Buzz",power=34,category="special",type="Bug",level=12}
-    },
-    Steel = {
-        {name="Metal Claw",power=26,category="physical",type="Steel",level=6},
-        {name="Iron Head",power=36,category="physical",type="Steel",level=12}
-    },
-    Fighting = {
-        {name="Low Kick",power=24,category="physical",type="Fighting",level=6},
-        {name="Brick Break",power=36,category="physical",type="Fighting",level=12}
-    },
-    Psychic = {
-        {name="Confusion",power=24,category="special",type="Psychic",level=6},
-        {name="Psybeam",power=36,category="special",type="Psychic",level=12}
-    },
-    Ground = {
-        {name="Mud-Slap",power=22,category="special",type="Ground",level=6},
-        {name="Bulldoze",power=34,category="physical",type="Ground",level=12}
-    }
-}
+local sharedTypeMoves = {}
 
 local function getTypes(name)
     return (species[name] or species.Zombie).types
@@ -1184,6 +1295,8 @@ startBattle = function(enemyName,wildTarget)
         enemyMaxHP=enemyMaxHP,
         wildTarget=wildTarget,
         enemyAttackDownTurns=0,
+        playerPP={},
+        enemyPP={},
         over=false,
         needsSwitch=false,
         turn=1,
@@ -1230,13 +1343,52 @@ local function checkFaint()
     end
 end
 
+local function getRemainingPP(side,move)
+    local bucket=side=="player" and battle.playerPP or battle.enemyPP
+    local maxPP=move.pp or 20
+    if bucket[move.name]==nil then bucket[move.name]=maxPP end
+    return bucket[move.name]
+end
+
+local function spendPP(side,move)
+    local bucket=side=="player" and battle.playerPP or battle.enemyPP
+    local remaining=getRemainingPP(side,move)
+    if remaining<=0 then return false end
+    bucket[move.name]=remaining-1
+    return true
+end
+
 local function enemyAttack()
     if not battle or battle.over then return end
     if battle.enemyHP <= 0 then return end
     if battle.playerHP <= 0 then return end
 
     local moves = getMoveDetails(battle.enemyName)
-    local move = moves[math.random(1,#moves)]
+    local available={}
+    for _,candidate in ipairs(moves) do
+        if getRemainingPP("enemy",candidate)>0 then table.insert(available,candidate) end
+    end
+    if #available==0 then
+        battle.enemyPP={}
+        available=moves
+    end
+    local move = available[math.random(1,#available)]
+    spendPP("enemy",move)
+    if math.random(1,100)>(move.accuracy or 100) then
+        battle.log=battle.enemyName.." used "..move.name.." but missed!"
+        battle.turn=battle.turn+1
+        return
+    end
+    if move.category=="status" then
+        if move.effect=="weaken" then battle.playerAttackDownTurns=3 end
+        if move.effect=="heal" then
+            local heal=math.max(10,math.floor(getStats(battle.enemyName,battle.enemyLevel).maxHP*0.2))
+            battle.enemyHP=math.min(battle.enemyMaxHP,battle.enemyHP+heal)
+        end
+        battle.log=battle.enemyName.." used "..move.name.."!"
+        battle.turn=battle.turn+1
+        return
+    end
 
     local damage = calculateDamage(
         battle.enemyName,
@@ -1249,6 +1401,10 @@ local function enemyAttack()
     if battle.enemyAttackDownTurns and battle.enemyAttackDownTurns > 0 then
         damage = math.max(1,math.floor(damage*0.65))
         battle.enemyAttackDownTurns = battle.enemyAttackDownTurns - 1
+    end
+    if battle.playerAttackDownTurns and battle.playerAttackDownTurns>0 then
+        damage=math.max(1,math.floor(damage*0.65))
+        battle.playerAttackDownTurns=battle.playerAttackDownTurns-1
     end
 
     battle.playerHP = math.max(0,battle.playerHP-damage)
@@ -1278,10 +1434,18 @@ local function useMove(moveIndex)
 
     if enemySpeed > playerSpeed then
         enemyAttack()
+        if battle.playerHP <= 0 or battle.over then return end
+    end
 
-        if battle.playerHP <= 0 or battle.over then
-            return
-        end
+    if not spendPP("player",move) then
+        battle.log=move.name.." has no PP left!"
+        if playerSpeed>=enemySpeed then enemyAttack() end
+        return
+    end
+    if math.random(1,100)>(move.accuracy or 100) then
+        battle.log=battle.playerName.." used "..move.name.." but missed!"
+        if playerSpeed>=enemySpeed then enemyAttack() end
+        return
     end
 
     if move.category == "status" then
@@ -1477,7 +1641,7 @@ local function openMenu()
             })
 
             styledLabel({
-                text="VERSION 0.7.9  /  MOB COLLECTION",
+                text="VERSION 0.8.0  /  MOB COLLECTION",
                 centered=true
             })
 
@@ -1966,7 +2130,7 @@ local function openMenu()
                         local index = i
 
                         s:button({
-                            text=move.name.." - Power "..move.power,
+                            text=move.name.." - "..(move.category=="status" and "Status" or (move.category=="special" and "Special " or "Physical ")..move.power).." | PP "..getRemainingPP("player",move).."/"..(move.pp or 20).." | Acc "..(move.accuracy or 100).."%",
                             onClick=function()
                                 useMove(index)
                                 s:rebuild()
@@ -2269,7 +2433,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.9 loaded!")
+chat.print("JavaMon 0.8.0 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
