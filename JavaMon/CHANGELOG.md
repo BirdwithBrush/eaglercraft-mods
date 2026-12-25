@@ -1,3 +1,7 @@
+## 0.9.4
+- Increased Ender Dragon flight speed and vertical movement.
+- Ender Dragon model heading continuously follows the player's facing direction, including while stationary; forward/backward movement follows the player's heading.
+
 ## 0.9.3
 - Increased flying-mount control updates to 0.06 seconds and reduced each movement/turn step for smoother flight.
 - Added a pending-command guard so flight controls cannot build up a queue of delayed teleport commands.
