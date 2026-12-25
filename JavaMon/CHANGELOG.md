@@ -1,3 +1,8 @@
+## 0.6.3
+- Added a compact party HUD on the right side of the screen with each party member's level and HP bar.
+- Made menu widgets reflow to the current client window width and height; the layout is recalculated when the screen is rebuilt after resizing or changing GUI scale.
+- Made the JavaDex list height and row height adapt to the available screen size.
+
 ## 0.6.2
 - Reworked JavaDex into a numbered, scrollable Pokédex with selectable species entries.
 - Added registration status, detailed type and base-stat panels, HP, learnable moves and evolution information.
