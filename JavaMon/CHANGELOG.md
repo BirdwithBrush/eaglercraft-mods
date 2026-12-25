@@ -1,3 +1,6 @@
+## 0.5.5
+- Changed the level-up XP curve to 20 × 1.5^(level−1): level 1 requires 20 XP, and each following level requires 1.5 times the previous level's amount.
+
 ## 0.5.4
 - Changed level-up XP requirements to an exponential curve: 20 × 2^(level−1).
 - The XP progress display now shows the same requirement used by the level-up system.
