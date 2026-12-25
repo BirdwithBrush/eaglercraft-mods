@@ -1,3 +1,7 @@
+## 0.8.9
+- Restricted summoning and riding to species recorded after a successful JavaBall capture; mobs added through the testing command are not automatically eligible.
+- Summoned mounts now display a visible name tag containing their species name and current level.
+
 ## 0.8.8
 - Added summon-and-ride buttons for owned mobs in Party and Storage.
 - Added `/javamonride <species>` and `/javamondismount` commands.
