@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.1
+-- JAVAMON 0.5.2
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -16,6 +16,7 @@ storage.encounters = storage.encounters ~= false
 
 local MAX_PARTY = 3
 local page = "home"
+local selectedMon = nil
 local battle = nil
 local encounterTimer = 0
 local encounterMessage = ""
@@ -965,7 +966,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.1",
+                text="Version 0.5.2",
                 centered=true
             })
 
@@ -1051,6 +1052,15 @@ local function openMenu()
                     })
 
                     s:button({
+                        text="View "..mon.." Stats",
+                        onClick=function()
+                            selectedMon=mon
+                            page="mon_stats"
+                            s:rebuild()
+                        end
+                    })
+
+                    s:button({
                         text="Move "..mon.." to Storage",
                         onClick=function()
                             if #storage.party <= 1 then
@@ -1085,6 +1095,34 @@ local function openMenu()
                             end
                         })
                     end
+                end
+
+            -- JAVAMON STATS
+            elseif page == "mon_stats" and selectedMon and knownSpecies(selectedMon) then
+                local mon = selectedMon
+                local stats = getStats(mon)
+                local base = species[mon]
+                local level = getLevel(mon)
+                local xp = getXP(mon)
+                local xpNeeded = level * 20
+
+                s:label({text=mon.." - JAVAMON DETAILS"})
+                s:label({text="Type: "..getType(mon)})
+                s:label({text="Level: "..level})
+                s:label({text="HP: "..getHP(mon).."/"..stats.maxHP})
+                s:label({text="XP: "..xp.."/"..xpNeeded.." (next level)"})
+                s:label({text="BATTLE STATS"})
+                s:label({text="Attack: "..stats.attack})
+                s:label({text="Defense: "..stats.defense})
+                s:label({text="Special Attack: "..stats.specialAttack})
+                s:label({text="Special Defense: "..stats.specialDefense})
+                s:label({text="Speed: "..stats.speed})
+                s:label({text="MOVES"})
+                for i,move in ipairs(base.moves) do
+                    s:label({
+                        text=i..". "..move.name.." | "..move.category..
+                            " | Power: "..move.power
+                    })
                 end
 
             -- STORAGE
@@ -1379,7 +1417,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.1 loaded!")
+chat.print("JavaMon 0.5.2 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
