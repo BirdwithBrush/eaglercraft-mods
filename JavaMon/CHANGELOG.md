@@ -1,3 +1,7 @@
+## 0.8.6
+- Removed the repeated chat error when JavaMon cannot pause a wild mob.
+- Failed pause attempts are now silent and remembered for that encounter, preventing continuous retry spam.
+
 ## 0.8.5
 - Applies Resistance V (amplifier 4) and Slowness X (amplifier 9) to both the player and the wild mob when a battle starts.
 - Clears both effects from the player and the wild mob when the battle ends, including capture and full-party faint outcomes.
