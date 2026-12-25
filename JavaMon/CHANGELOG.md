@@ -1,3 +1,7 @@
+## 0.6.5
+- Applied a monochrome black, charcoal and silver visual theme to menu labels and JavaDex entries.
+- Restyled the party HUD with a dark panel, grey borders, silver text and neutral health indicators.
+
 ## 0.6.4
 - Reduced the party HUD width, height, spacing and health-bar thickness for a less intrusive on-screen display.
 - Reduced the menu's maximum width and allowed more vertical compression on smaller client windows.
