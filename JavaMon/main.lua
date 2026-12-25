@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.1
+-- JAVAMON 0.7.2
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -2104,7 +2104,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.1 loaded!")
+chat.print("JavaMon 0.7.2 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
