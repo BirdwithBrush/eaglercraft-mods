@@ -1,9 +1,10 @@
-# JavaMon 0.7.5
+# JavaMon 0.7.6
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
+- Scrollable Move Manager list; select a learned move, then choose an equipped slot to replace.
 - Responsive menu reflow for different client window sizes and GUI scales.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
@@ -54,7 +55,7 @@ Keep the `models` folder alongside `main.lua` and `metadata.json` when packaging
 - New species receive generated signature moves based on their primary type.
 
 
-## Commands (0.7.5)
+## Commands (0.7.6)
 - /javamonhelp lists commands.
 - /javamonadd <species> [level] adds a mob at an optional level.
 - /javamonsetlevel <species> <1-50>, /javamonsetxp <species> <xp>, and /javamonsethp <species> <hp> edit species progression.
