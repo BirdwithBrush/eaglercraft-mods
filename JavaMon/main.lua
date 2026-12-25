@@ -325,7 +325,7 @@ end
 
 local function addJavaMon(name,startingLevel)
     if not knownSpecies(name) then
-        chat.print("Unknown JavaMon: "..tostring(name))
+        chat.print("Unknown mob: "..tostring(name))
         return
     end
 
@@ -643,7 +643,7 @@ items.register("javaball",{
     stack=16,
     rarity="uncommon",
     cooldown=0.5,
-    tooltip="Capture weakened or passive JavaMon",
+    tooltip="Capture weakened or passive mobs",
 
     onUse=function(e)
         if not world.exists() then return end
@@ -781,10 +781,10 @@ local function checkFaint()
         if not hasOtherUsableMember(battle.playerName) then
             battle.over = true
             battle.needsSwitch = false
-            battle.log = "All your JavaMon have fainted!"
+            battle.log = "All your mobs have fainted!"
         else
             battle.log = battle.playerName..
-                " fainted! Choose another JavaMon."
+                " fainted! Choose another mob."
         end
     end
 end
@@ -955,7 +955,7 @@ on("tick",function()
         return
     end
 
-    -- Automatic encounters are for hostile JavaMon only.
+    -- Automatic encounters are for hostile mobs only.
     if not hostileMobs[target.type] then
         lastEncounterUUID = nil
         return
@@ -998,7 +998,7 @@ local function openMenu()
             -- HOME
             if page == "home" then
                 s:label({
-                    text="Welcome to JavaMon!",
+                    text="Welcome to the mob collection!",
                     centered=true
                 })
 
@@ -1089,7 +1089,7 @@ local function openMenu()
                         text="Move "..mon.." to Storage",
                         onClick=function()
                             if #storage.party <= 1 then
-                                chat.print("Keep at least one JavaMon!")
+                                chat.print("Keep at least one mob!")
                                 return
                             end
 
@@ -1306,7 +1306,7 @@ local function openMenu()
 
                     if battle.wildTarget then
                         s:label({
-                            text="Use a JavaBall when the wild JavaMon is weakened."
+                            text="Use a JavaBall when the wild mob is weakened."
                         })
                     end
                 end
@@ -1404,7 +1404,7 @@ commands.register("javamonbattle",function(args)
     startBattle(name)
 
     if battle then openMenu() end
-end,"Start a JavaMon battle")
+end,"Start a mob battle")
 
 commands.register("javamonadd",function(args)
     local name = args[1]
@@ -1415,7 +1415,7 @@ commands.register("javamonadd",function(args)
     end
 
     addJavaMon(name)
-end,"Add a JavaMon to your collection")
+end,"Add a mob to your collection")
 
 commands.register("javamonheal",function()
     healParty()
