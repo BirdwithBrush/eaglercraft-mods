@@ -1,10 +1,11 @@
-# JavaMon 0.5.1
+# JavaMon 0.5.2
 
 Creature collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
 
 - Party, Storage, JavaDex, battle demo and healing.
+- Select **View [JavaMon] Stats** in the Party screen to inspect level, XP, HP, type, all battle stats and move details.
 - Wild encounters against supported hostile mobs.
 - JavaBall capture for passive mobs and weakened hostile mobs.
 - XP, levels, type effectiveness and party switching.
