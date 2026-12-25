@@ -1,3 +1,8 @@
+## 0.8.1
+- Fixed defeated wild mobs remaining in the world after JavaMon battles by widening target matching and strengthening the removal command.
+- Captured and battle-defeated mobs now have mob loot disabled during removal, with the world's original `doMobLoot` gamerule restored afterward.
+- Retained an empty death-loot-table marker as an additional safeguard where the entity accepts the data change.
+
 ## 0.8.0
 - Replaced generated/custom placeholder attacks with authentic Pokémon moves from across multiple generations.
 - Added type-matched move pools for all 18 Pokémon types; dual-typed species can learn from both types.
