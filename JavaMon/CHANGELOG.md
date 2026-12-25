@@ -1,3 +1,7 @@
+## 0.8.7
+- Restored normal Minecraft loot drops for wild mobs defeated in JavaMon battles, respecting the world's `doMobLoot` gamerule.
+- Kept captured mobs' removal drop-free, so catching a mob does not generate loot or XP.
+
 ## 0.8.6
 - Removed the repeated chat error when JavaMon cannot pause a wild mob.
 - Failed pause attempts are now silent and remembered for that encounter, preventing continuous retry spam.
