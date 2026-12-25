@@ -1,3 +1,8 @@
+## 0.9.0
+- Added full directional flight controls for Happy Ghasts, Ghasts and Ender Dragons: W/S forward/back, A/D steering, Space to rise and Ctrl to descend.
+- Added a physical mount-eligibility list so only caught species with a suitable rider-carrying build can be mounted. Small humanoid mobs such as Zombies and Skeletons are excluded; Iron Golems and other large mounts remain eligible.
+- Preserved visible species-and-level name tags and the existing ground-mount controls.
+
 ## 0.8.9
 - Restricted summoning and riding to species recorded after a successful JavaBall capture; mobs added through the testing command are not automatically eligible.
 - Summoned mounts now display a visible name tag containing their species name and current level.
