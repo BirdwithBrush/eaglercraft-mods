@@ -1,5 +1,26 @@
-# JavaMon 0.4.1
+# JavaMon 0.5.0
 
-Eaglercraft 26.3 / Zeus Lua mod.
+Creature collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
-Files in this folder are the existing JavaMon 0.4.1 source and metadata. The original metadata references `icon.png`, but no icon asset was included with the source files transferred here.
+## Included
+
+- Party, Storage, JavaDex, battle demo and healing.
+- Wild encounters against supported hostile mobs.
+- JavaBall capture for passive mobs and weakened hostile mobs.
+- XP, levels, type effectiveness and party switching.
+- Villagers can be captured and added to the party or storage.
+- At level 20, owned Villagers evolve according to Minecraft's world clock:
+  - Daytime: Iron Golem (Steel-type physical tank).
+  - Nighttime: Witch (Arcane-type special attacker with a weakening status move).
+- Evolution preserves level, remaining XP and HP percentage.
+
+## Controls
+
+- Press **P** to open the JavaMon menu.
+- Use **/javamon** to open the menu.
+- Use **/javamonbattle Skelshot** for a battle demo.
+- Craft JavaBalls to capture eligible mobs.
+
+## Notes
+
+The current save model stores progression by species name rather than by unique creature instance. As a result, if multiple Villagers are owned, they evolve together.
