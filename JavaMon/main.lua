@@ -638,7 +638,7 @@ local function summonMount(name)
     if mountBusy then return end
     mountBusy=true
 
-    local nbt="{Tags:[\\""..MOUNT_TAG.."\\"],NoAI:1b,PersistenceRequired:1b,"..mountExtraData(name).."}"
+    local nbt="{Tags:["..string.format("%q",MOUNT_TAG).."],NoAI:1b,PersistenceRequired:1b,"..mountExtraData(name).."}"
     commands.run("kill @e[tag="..MOUNT_TAG.."]",function()
         commands.run("execute at @s run summon "..entityId.." ~ ~ ~ "..nbt,function(spawned,spawnOutput)
             if not spawned then
@@ -676,7 +676,6 @@ timer.every(0.05,function()
     end
     if keys.isDown("d") then
         commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~7 ~")
-        turning=true
     end
 
     local forward=keys.isDown("w")
@@ -2737,8 +2736,8 @@ commands.register("javamonadd",function(args)
 end,"Add a mob to your collection")
 
 commands.register("javamonride",function(args)
-    local name=args[1]
-    if not name then
+    local name=table.concat(args," ")
+    if name=="" then
         chat.print("Usage: /javamonride <species>")
         return
     end
