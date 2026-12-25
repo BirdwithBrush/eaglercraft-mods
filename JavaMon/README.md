@@ -1,9 +1,11 @@
-# JavaMon 0.6.2
+# JavaMon 0.6.3
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
+- Responsive menu reflow for different client window sizes and GUI scales.
+- Compact right-side party HUD showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
 - JavaBall capture and wild battles for supported mobs.
 - Pokémon's 18-type system, dual typing, type effectiveness, immunities and STAB.
