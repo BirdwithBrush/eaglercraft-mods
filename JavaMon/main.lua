@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.6.1
+-- JAVAMON 0.6.4
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1863,7 +1863,7 @@ local function openMenu()
             -- whenever the client window is resized or its GUI scale changes.
             local screenWidth = s.width or game.width()
             local screenHeight = s.height or game.height()
-            local maxWidth = math.max(180,math.min(360,screenWidth-24))
+            local maxWidth = math.max(150,math.min(300,screenWidth-32))
             local widgets = s:widgets()
             local topY = nil
             local bottomY = 0
@@ -1875,8 +1875,8 @@ local function openMenu()
             end
             topY = topY or 8
             local contentHeight = math.max(1,bottomY-topY)
-            local verticalScale = math.min(1,(screenHeight-24)/contentHeight)
-            verticalScale = math.max(0.72,verticalScale)
+            local verticalScale = math.min(1,(screenHeight-20)/contentHeight)
+            verticalScale = math.max(0.62,verticalScale)
 
             for _,widget in ipairs(widgets) do
                 if widget.x ~= nil and widget.width ~= nil then
@@ -1887,7 +1887,7 @@ local function openMenu()
                     widget.y = math.floor(topY+(widget.y-topY)*verticalScale)
                 end
                 if widget.height ~= nil and verticalScale < 1 then
-                    widget.height = math.max(18,math.floor(widget.height*verticalScale))
+                    widget.height = math.max(15,math.floor(widget.height*verticalScale))
                 end
             end
         end
@@ -1907,39 +1907,39 @@ hud.add("javamon_party",function(ctx)
 
     local screenWidth = ctx.width
     local screenHeight = ctx.height
-    local compact = screenWidth < 520
-    local panelWidth = math.max(94,math.min(compact and 112 or 142,screenWidth*0.22))
-    local rowHeight = compact and 29 or 34
-    local panelHeight = 8 + (#storage.party * rowHeight)
-    local x = math.max(3,screenWidth-panelWidth-6)
-    local y = math.max(6,math.min(38,screenHeight*0.06))
+    local compact = screenWidth < 640
+    local panelWidth = math.max(82,math.min(compact and 96 or 118,screenWidth*0.18))
+    local rowHeight = compact and 25 or 29
+    local panelHeight = 6 + (#storage.party * rowHeight)
+    local x = math.max(3,screenWidth-panelWidth-5)
+    local y = math.max(5,math.min(30,screenHeight*0.05))
 
     ctx:rect(x,y,panelWidth,panelHeight,"#B0101724")
     ctx:outline(x,y,panelWidth,panelHeight,"#806D9CCB")
-    ctx:text("JAVAMON PARTY",x+5,y+4,"#FFE6B85C")
+    ctx:text("PARTY",x+5,y+3,"#FFE6B85C")
 
     for index,name in ipairs(storage.party) do
-        local rowY = y+17+(index-1)*rowHeight
+        local rowY = y+13+(index-1)*rowHeight
         local hp = getHP(name)
         local maxHP = math.max(1,getMaxHP(name))
         local ratio = math.max(0,math.min(1,hp/maxHP))
         local displayName = name == "IronGolem" and "Iron Golem" or name
-        local nameLimit = compact and 11 or 16
+        local nameLimit = compact and 9 or 12
         if #displayName > nameLimit then
             displayName = string.sub(displayName,1,nameLimit-2)..".."
         end
 
-        ctx:rect(x+4,rowY,panelWidth-8,rowHeight-3,"#70283242")
-        ctx:text(index..". "..displayName,x+8,rowY+3,"#FFFFFFFF")
+        ctx:rect(x+3,rowY,panelWidth-6,rowHeight-2,"#70283242")
+        ctx:text(index..". "..displayName,x+6,rowY+2,"#FFFFFFFF")
         local levelText = "Lv."..getLevel(name)
-        ctx:text(levelText,x+panelWidth-ctx:textWidth(levelText)-7,rowY+3,"#FFB8CDE3")
+        ctx:text(levelText,x+panelWidth-ctx:textWidth(levelText)-5,rowY+2,"#FFB8CDE3")
 
-        local barX,barY = x+8,rowY+(compact and 16 or 18)
-        local barWidth = panelWidth-16
-        ctx:rect(barX,barY,barWidth,4,"#FF542F39")
+        local barX,barY = x+6,rowY+(compact and 13 or 15)
+        local barWidth = panelWidth-12
+        ctx:rect(barX,barY,barWidth,3,"#FF542F39")
         local barColor = ratio > 0.5 and "#FF55C878" or (ratio > 0.2 and "#FFFFC857" or "#FFFF5A5A")
-        if ratio > 0 then ctx:rect(barX,barY,barWidth*ratio,4,barColor) end
-        ctx:text(hp.."/"..maxHP,barX,barY+5,"#FFD8E2EE")
+        if ratio > 0 then ctx:rect(barX,barY,barWidth*ratio,3,barColor) end
+        ctx:text(hp.."/"..maxHP,barX,barY+4,"#FFD8E2EE")
     end
 end)
 
@@ -2046,7 +2046,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.3 loaded!")
+chat.print("JavaMon 0.6.4 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
