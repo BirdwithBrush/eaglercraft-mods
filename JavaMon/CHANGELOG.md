@@ -1,3 +1,9 @@
+## 0.8.0
+- Replaced generated/custom placeholder attacks with authentic Pokémon moves from across multiple generations.
+- Added type-matched move pools for all 18 Pokémon types; dual-typed species can learn from both types.
+- Added move category, power, accuracy, and PP data. Accuracy checks and per-battle PP tracking now affect battles.
+- Added supported status effects for weakening attacks and healing.
+
 ## 0.7.9
 - Fixed Move Manager selection: `s:list` supplies the selected item's `data` value as the second `onSelect` argument, not the full item table.
 - Added a chat confirmation when a move is selected.
