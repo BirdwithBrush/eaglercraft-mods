@@ -1307,13 +1307,15 @@ end
 -- -------------------------
 
 on("tick",function()
+    if not world.exists() then return end
+    -- Evolution checks continue even when automatic wild encounters are disabled.
+    checkOwnedEvolutions()
+
     if not storage.encounters then
         lastEncounterUUID = nil
         return
     end
 
-    if not world.exists() then return end
-    checkOwnedEvolutions()
     if battle ~= nil then return end
     if page == "battle" then return end
 
