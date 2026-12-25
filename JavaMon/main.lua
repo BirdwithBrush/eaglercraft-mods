@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.9.4
+-- JAVAMON 0.9.5
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -712,8 +712,8 @@ local function summonMount(name)
     end)
 end
 
--- Flying mounts use responsive controls; Ender Dragons are faster and
--- continuously align their heading to the player's facing direction.
+-- All flying mounts continuously align with the player's facing direction.
+-- Forward flight is faster; W/S movement follows the player's heading.
 timer.every(0.06,function()
     if not activeMountName or not world.exists() or game.isPaused() or mountBusy then return end
     if keys.isDown("left.shift") or keys.isDown("right.shift") then
@@ -727,7 +727,6 @@ timer.every(0.06,function()
     if not activeMountCanFly and mountControlTick%2==1 then return end
     if mountMovePending then return end
 
-    local isDragon=activeMountName=="EnderDragon"
     local forward=keys.isDown("w")
     local backward=keys.isDown("s")
     local left=keys.isDown("a")
@@ -739,21 +738,12 @@ timer.every(0.06,function()
     local localZ="0"
     local yaw="~"
     if activeMountCanFly then
-        if isDragon then
-            if rise and not descend then localY="0.24"
-            elseif descend and not rise then localY="-0.24" end
-            if forward and not backward then localZ="0.42"
-            elseif backward and not forward then localZ="-0.28" end
-            -- A/D do not rotate the dragon independently: its heading follows
-            -- the player's camera yaw, so forward travel follows the player.
-        else
-            if rise and not descend then localY="0.15"
-            elseif descend and not rise then localY="-0.15" end
-            if forward and not backward then localZ="0.18"
-            elseif backward and not forward then localZ="-0.14" end
-            if left and not right then yaw="~-4.5"
-            elseif right and not left then yaw="~4.5" end
-        end
+        if rise and not descend then localY="0.24"
+        elseif descend and not rise then localY="-0.24" end
+        if forward and not backward then localZ="1.18"
+        elseif backward and not forward then localZ="-0.78" end
+        -- Flying mounts face the player's camera direction; A/D do not
+        -- independently rotate them away from that heading.
     else
         if forward and not backward then localZ="0.22"
         elseif backward and not forward then localZ="-0.16" end
@@ -761,12 +751,12 @@ timer.every(0.06,function()
         elseif right and not left then yaw="~7" end
     end
 
-    -- Dragon rotation is refreshed even while stationary, keeping its model
-    -- pointed where the player is looking.
-    if localY~="0" or localZ~="0" or yaw~="~" or isDragon then
+    -- Refresh flying-mount rotation even while stationary so the model
+    -- always faces the direction the player is looking.
+    if localY~="0" or localZ~="0" or yaw~="~" or activeMountCanFly then
         mountMovePending=true
         local command
-        if isDragon then
+        if activeMountCanFly then
             command="execute as @e[tag="..MOUNT_TAG..",limit=1] at @s rotated as @p run tp @s ^ ^"..localY.." ^"..localZ.." ~ ~"
         else
             command="execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^"..localY.." ^"..localZ.." "..yaw.." ~"
