@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.2
+-- JAVAMON 0.7.3
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1162,10 +1162,13 @@ local function finishBattle()
     battle.over = true
     battle.needsSwitch = false
 
-    gainXP(battle.playerName,20)
+    -- Wild mobs award XP equal to the XP threshold for their level.
+    -- Scripted/demo battles keep their original fixed 20 XP reward.
+    local xpReward = battle.wildTarget and xpForNextLevel(battle.enemyLevel) or 20
+    gainXP(battle.playerName,xpReward)
 
     battle.log = "Victory! "..battle.enemyName..
-        " (Lv."..battle.enemyLevel..") was defeated. You gained 20 XP!"
+        " (Lv."..battle.enemyLevel..") was defeated. You gained "..xpReward.." XP!"
 
     if battle.wildTarget then
         removeWildMob(battle.wildTarget)
@@ -2104,7 +2107,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.2 loaded!")
+chat.print("JavaMon 0.7.3 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
