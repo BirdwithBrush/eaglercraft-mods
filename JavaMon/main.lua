@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.4.1
+-- JAVAMON 0.5.0
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -116,6 +116,39 @@ local species = {
             {name="Venom Spit",power=28,category="special"},
             {name="Poison Fang",power=32,category="physical"}
         }
+    },
+
+    Villager = {
+        type="Neutral", hp=70, attack=35, defense=60,
+        specialAttack=40, specialDefense=65, speed=30,
+        moves={
+            {name="Trade Bonk",power=18,category="physical"},
+            {name="Emerald Toss",power=22,category="special"},
+            {name="Bell Chime",power=20,category="special"},
+            {name="Desperate Strike",power=27,category="physical"}
+        }
+    },
+
+    IronGolem = {
+        type="Steel", hp=110, attack=100, defense=120,
+        specialAttack=30, specialDefense=85, speed=20,
+        moves={
+            {name="Iron Fist",power=28,category="physical"},
+            {name="Heavy Slam",power=35,category="physical"},
+            {name="Crushing Blow",power=40,category="physical"},
+            {name="Groundbreaker",power=32,category="physical"}
+        }
+    },
+
+    Witch = {
+        type="Arcane", hp=65, attack=35, defense=50,
+        specialAttack=95, specialDefense=85, speed=55,
+        moves={
+            {name="Hex Bolt",power=25,category="special"},
+            {name="Weakening Hex",power=0,category="status",effect="weaken"},
+            {name="Potion Burst",power=30,category="special"},
+            {name="Arcane Storm",power=38,category="special"}
+        }
     }
 }
 
@@ -128,14 +161,16 @@ local mobMap = {
     ["minecraft:pig"]="Pig",
     ["minecraft:sheep"]="Sheep",
     ["minecraft:chicken"]="Chicken",
-    ["minecraft:spider"]="Spider"
+    ["minecraft:spider"]="Spider",
+    ["minecraft:villager"]="Villager"
 }
 
 local passiveMobs = {
     ["minecraft:cow"]=true,
     ["minecraft:pig"]=true,
     ["minecraft:sheep"]=true,
-    ["minecraft:chicken"]=true
+    ["minecraft:chicken"]=true,
+    ["minecraft:villager"]=true
 }
 
 local hostileMobs = {
@@ -203,6 +238,73 @@ local function setHP(name,amount)
     save()
 end
 
+-- Villagers evolve at level 20. Daytime produces an Iron Golem;
+-- nighttime produces a Witch. The species-keyed save format means
+-- all owned Villagers evolve together as one species record.
+local function evolveVillager()
+    if not world.exists() then return false end
+
+    local hasVillager = false
+    for _,name in ipairs(storage.party) do
+        if name == "Villager" then hasVillager = true end
+    end
+    for _,name in ipairs(storage.box) do
+        if name == "Villager" then hasVillager = true end
+    end
+
+    if not hasVillager or getLevel("Villager") < 20 then
+        return false
+    end
+
+    local timeOfDay = world.timeOfDay()
+    local evolvedName = (timeOfDay < 12000)
+        and "IronGolem" or "Witch"
+
+    local oldMaxHP = getMaxHP("Villager")
+    local oldHP = storage.hp.Villager
+    if oldHP == nil then oldHP = oldMaxHP end
+    local hpRatio = math.max(0,math.min(1,oldHP/math.max(1,oldMaxHP)))
+
+    local oldLevel = getLevel("Villager")
+    local oldXP = getXP("Villager")
+
+    for i,name in ipairs(storage.party) do
+        if name == "Villager" then
+            storage.party[i] = evolvedName
+        end
+    end
+    for i,name in ipairs(storage.box) do
+        if name == "Villager" then
+            storage.box[i] = evolvedName
+        end
+    end
+
+    storage.levels[evolvedName] = oldLevel
+    storage.xp[evolvedName] = oldXP
+    storage.hp[evolvedName] = math.floor(getMaxHP(evolvedName)*hpRatio)
+
+    storage.levels.Villager = nil
+    storage.xp.Villager = nil
+    storage.hp.Villager = nil
+
+    if battle then
+        if battle.playerName == "Villager" then
+            battle.playerName = evolvedName
+            battle.playerHP = storage.hp[evolvedName]
+        end
+        if battle.enemyName == "Villager" then
+            local oldEnemyRatio = battle.enemyHP/math.max(1,battle.enemyMaxHP)
+            battle.enemyName = evolvedName
+            battle.enemyMaxHP = getMaxHP(evolvedName)
+            battle.enemyHP = math.floor(battle.enemyMaxHP*oldEnemyRatio)
+        end
+    end
+
+    save()
+    chat.print("Your Villager evolved into "..evolvedName.."!")
+    return true
+end
+
 local function isInParty(name)
     for _,mon in ipairs(storage.party) do
         if mon == name then return true end
@@ -253,7 +355,9 @@ local typeChart = {
     Nature={Water=1.5,Fire=0.5},
     Explosive={Neutral=1.5},
     Undead={Neutral=1.2},
-    Venom={Nature=1.5}
+    Venom={Nature=1.5},
+    Steel={Venom=1.5,Explosive=0.5},
+    Arcane={Undead=1.5,Neutral=1.2}
 }
 
 local function effectiveness(attacker,defender)
@@ -309,6 +413,10 @@ local function gainXP(name,amount)
     if leveled then
         storage.hp[name] = getMaxHP(name)
         chat.print(name.." recovered its HP!")
+    end
+
+    if name == "Villager" and level >= 20 then
+        evolveVillager()
     end
 
     save()
@@ -606,6 +714,7 @@ local function startBattle(enemyName,wildTarget)
         enemyHP=enemyHP,
         enemyMaxHP=enemyMaxHP,
         wildTarget=wildTarget,
+        enemyAttackDownTurns=0,
         over=false,
         needsSwitch=false,
         turn=1,
@@ -663,6 +772,11 @@ local function enemyAttack()
         move
     )
 
+    if battle.enemyAttackDownTurns and battle.enemyAttackDownTurns > 0 then
+        damage = math.max(1,math.floor(damage*0.65))
+        battle.enemyAttackDownTurns = battle.enemyAttackDownTurns - 1
+    end
+
     battle.playerHP = math.max(0,battle.playerHP-damage)
 
     setHP(battle.playerName,battle.playerHP)
@@ -696,28 +810,39 @@ local function useMove(moveIndex)
         end
     end
 
-    local damage = calculateDamage(
-        battle.playerName,        battle.enemyName,
-        move
-    )
+    if move.category == "status" then
+        if move.effect == "weaken" then
+            battle.enemyAttackDownTurns = 3
+            battle.log = battle.playerName.." used "..move.name..
+                "! The enemy's attacks were weakened for 3 turns."
+        else
+            battle.log = battle.playerName.." used "..move.name.."!"
+        end
+    else
+        local damage = calculateDamage(
+            battle.playerName,
+            battle.enemyName,
+            move
+        )
 
-    battle.enemyHP = math.max(0,battle.enemyHP-damage)
+        battle.enemyHP = math.max(0,battle.enemyHP-damage)
 
-    local effectivenessValue = effectiveness(
-        battle.playerName,
-        battle.enemyName
-    )
+        local effectivenessValue = effectiveness(
+            battle.playerName,
+            battle.enemyName
+        )
 
-    local effectText = ""
+        local effectText = ""
 
-    if effectivenessValue > 1 then
-        effectText = " It's super effective!"
-    elseif effectivenessValue < 1 then
-        effectText = " It's not very effective."
+        if effectivenessValue > 1 then
+            effectText = " It's super effective!"
+        elseif effectivenessValue < 1 then
+            effectText = " It's not very effective."
+        end
+
+        battle.log = battle.playerName.." used "..move.name..
+            "! It dealt "..damage.." damage."..effectText
     end
-
-    battle.log = battle.playerName.." used "..move.name..
-        "! It dealt "..damage.." damage."..effectText
 
     if battle.enemyHP <= 0 then
         finishBattle()
@@ -831,7 +956,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.4.1",
+                text="Version 0.5.0",
                 centered=true
             })
 
@@ -1208,9 +1333,10 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.4.1 loaded!")
+chat.print("JavaMon 0.5.0 loaded!")
 chat.print("Press P to open JavaMon.")
 chat.print("Craft JavaBalls to capture mobs.")
-chat.print("Wild encounters are proximity-based.")
+chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
+chat.print("Wild encounters are aim-based.")
 chat.print("Use /javamonbattle Skelshot")
 chat.print("------------------------------")
