@@ -43,6 +43,7 @@ end
 local MAX_PARTY = 3
 local page = "home"
 local selectedMon = nil
+local selectedDexName = "Allay"
 local battle = nil
 local encounterTimer = 0
 local encounterMessage = ""
@@ -1368,7 +1369,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.6.1",
+                text="Version 0.6.2",
                 centered=true
             })
 
@@ -1593,53 +1594,129 @@ local function openMenu()
 
             -- JAVADEX
             elseif page == "dex" then
-                s:label({text="JAV ADEX"})
+                s:label({text="JAV ADEX",centered=true})
 
                 local discovered = 0
                 local total = 0
                 local dexItems = {}
+                local names = {}
                 local bossMobs = {
                     EnderDragon=true,
                     Wither=true,
                     Warden=true
                 }
 
-                -- Sort the entries so the JavaDex order stays consistent.
-                local names = {}
+                -- Build a stable numbered Pokédex, with undiscovered entries hidden.
                 for name in pairs(species) do
                     table.insert(names,name)
                 end
                 table.sort(names)
 
-                for _,name in ipairs(names) do
+                for index,name in ipairs(names) do
                     local data = species[name]
                     total = total + 1
-
                     local owned = isOwned(name)
                     if owned then discovered = discovered + 1 end
 
-                    local status = owned and "OWNED" or "UNDISCOVERED"
+                    local displayName = name == "IronGolem" and "Iron Golem" or name
+                    local status = owned and "REGISTERED" or "UNDISCOVERED"
+                    local title = string.format("#%03d  %s",index,owned and displayName or "?????")
+                    local subtitle = owned and (table.concat(data.types," / ").." - "..status) or status
                     if bossMobs[name] then
-                        status = "BOSS MOB - "..status
+                        subtitle = owned and ("BOSS MOB - "..subtitle) or "BOSS MOB - UNDISCOVERED"
                     end
 
                     table.insert(dexItems,{
-                        title=(name == "IronGolem" and "Iron Golem" or name),
-                        subtitle=table.concat(data.types,"/").." - "..status
+                        title=title,
+                        subtitle=subtitle,
+                        data=name
                     })
                 end
 
-                s:label({text="Scroll through the species list:"})
+                local selectedIndex = 1
+                for index,name in ipairs(names) do
+                    if name == selectedDexName then selectedIndex = index break end
+                end
+                if not names[selectedIndex] then
+                    selectedIndex = 1
+                    selectedDexName = names[1]
+                end
+
+                s:label({text="SPECIES LIST  |  Select an entry to inspect it"})
                 s:list({
                     items=dexItems,
-                    height=190,
-                    itemHeight=24
+                    height=150,
+                    itemHeight=22,
+                    onSelect=function(index,item)
+                        if item and item.data then
+                            selectedDexName = item.data
+                            s:rebuild()
+                        end
+                    end
                 })
 
-                s:label({
-                    text="Owned species: "..discovered.."/"..total
-                })
+                local name = selectedDexName
+                local data = species[name]
+                local owned = isOwned(name)
+                local displayName = name == "IronGolem" and "Iron Golem" or name
+                s:label({text="--------------------------------"})
+                s:label({text=string.format("ENTRY #%03d",selectedIndex),centered=true})
+                s:label({text=owned and displayName or "?????",centered=true})
 
+                if owned then
+                    local stats = getStats(name)
+                    local typeText = table.concat(data.types," / ")
+                    s:label({text="TYPE: "..typeText,centered=true})
+                    if bossMobs[name] then
+                        s:label({text="BOSS MOB",centered=true})
+                    end
+                    s:label({text="BASE DATA  |  Lv."..getLevel(name)})
+                    s:label({text="HP "..data.hp.."   ATK "..data.attack.."   DEF "..data.defense})
+                    s:label({text="SP.ATK "..data.specialAttack.."   SP.DEF "..data.specialDefense.."   SPD "..data.speed})
+                    s:label({text="CURRENT  |  HP "..getHP(name).."/"..stats.maxHP})
+                    s:label({text="MOVES"})
+                    local moveCount = 0
+                    for _,move in ipairs(getLearnset(name)) do
+                        moveCount = moveCount + 1
+                        if moveCount <= 6 then
+                            s:label({text=move.name.."  ["..move.type.."]"})
+                        end
+                    end
+                    if moveCount > 6 then
+                        s:label({text="...and "..(moveCount-6).." more learnable moves"})
+                    end
+
+                    local evolutions = evolutionRules[name]
+                    if evolutions and #evolutions > 0 then
+                        local targets = {}
+                        for _,rule in ipairs(evolutions) do
+                            local targetName = rule.to == "IronGolem" and "Iron Golem" or rule.to
+                            table.insert(targets,targetName)
+                        end
+                        s:label({text="EVOLVES INTO: "..table.concat(targets," / ")})
+                    else
+                        local previous = {}
+                        for source,rules in pairs(evolutionRules) do
+                            for _,rule in ipairs(rules) do
+                                if rule.to == name then
+                                    table.insert(previous,source == "IronGolem" and "Iron Golem" or source)
+                                end
+                            end
+                        end
+                        if #previous > 0 then
+                            s:label({text="FINAL FORM"})
+                            s:label({text="EVOLVED FROM: "..table.concat(previous," / ")})
+                        else
+                            s:label({text=bossMobs[name] and "Standalone Boss Mob" or "No recorded evolution"})
+                        end
+                    end
+                else
+                    s:label({text="Not registered yet.",centered=true})
+                    s:label({text="Capture this mob to reveal its Pokédex data.",centered=true})
+                    s:label({text="Type, stats, moves and evolution data will appear here."})
+                end
+
+                s:label({text="REGISTERED SPECIES: "..discovered.."/"..total})
             -- BATTLE
             elseif page == "battle" and battle then
                 local playerStats = getStats(battle.playerName)
@@ -1890,7 +1967,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.1 loaded!")
+chat.print("JavaMon 0.6.2 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
