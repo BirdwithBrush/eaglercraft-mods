@@ -1,4 +1,4 @@
-## 0.9.0
+## 0.9.1\n- Removed the successful-capture requirement for mounts. Any known mob owned in the Party or Storage can now be summoned, including mobs added with `/javamonadd`, provided its species is on the mount-eligible list.\n\n## 0.9.0
 - Added full directional flight controls for Happy Ghasts, Ghasts and Ender Dragons: W/S forward/back, A/D steering, Space to rise and Ctrl to descend.
 - Added a physical mount-eligibility list so only caught species with a suitable rider-carrying build can be mounted. Small humanoid mobs such as Zombies and Skeletons are excluded; Iron Golems and other large mounts remain eligible.
 - Preserved visible species-and-level name tags and the existing ground-mount controls.
