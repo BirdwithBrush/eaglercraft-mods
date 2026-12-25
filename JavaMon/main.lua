@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.5
+-- JAVAMON 0.8.6
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1803,15 +1803,18 @@ on("tick",function()
     for _,entity in ipairs(nearby) do
         if hostileMobs[entity.type] then
             local target=targetFromEntity(entity)
+            local targetKey = target and (target.uuid or string.format(
+                "%s:%.1f:%.1f:%.1f",target.species,target.x or 0,target.y or 0,target.z or 0
+            ))
             if target and (not target.distance or target.distance<=10)
                 and mobCanSeePlayer(target)
-                and (not target.uuid or target.uuid~=lastEncounterUUID) then
+                and targetKey~=lastEncounterUUID then
 
-                lastEncounterUUID=target.uuid
+                lastEncounterUUID=targetKey
                 setWildMobAI(target,true,function(frozen,output)
                     if not frozen then
-                        chat.print("JavaMon could not pause "..target.species..": "..tostring(output))
-                        lastEncounterUUID=nil
+                        -- Keep this encounter marked as attempted and fail silently.
+                        -- Otherwise a command failure would print/retry every few ticks.
                         return
                     end
                     if battle==nil and page~="battle" then
