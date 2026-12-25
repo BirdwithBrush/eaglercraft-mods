@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.7
+-- JAVAMON 0.5.8
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -344,7 +344,12 @@ local function getMoves(name)
             end
             if not alreadyKnown then
                 table.insert(learned,move.name)
-                if #equipped < 4 then table.insert(equipped,move.name) end
+                if #equipped < 4 then
+                    table.insert(equipped,move.name)
+                    chat.print(name.." learned "..move.name.."!")
+                else
+                    chat.print(name.." can learn "..move.name.."! Manage its moves in the Stats menu.")
+                end
                 changed = true
             end
         end
@@ -1228,7 +1233,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.7",
+                text="Version 0.5.8",
                 centered=true
             })
 
@@ -1469,7 +1474,7 @@ local function openMenu()
                         and "OWNED" or "UNDISCOVERED"
 
                     s:label({
-                        text=name.." - "..data.type.." - "..status
+                        text=name.." - "..table.concat(data.types,"/").." - "..status
                     })
                 end
 
@@ -1727,7 +1732,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.7 loaded!")
+chat.print("JavaMon 0.5.8 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
