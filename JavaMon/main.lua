@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.6
+-- JAVAMON 0.7.7
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -931,9 +931,13 @@ local function removeWildMob(target,callback)
         return
     end
 
+    -- The Wither has a much larger hitbox, so use a wider selector radius.
+    -- Other mobs retain the tighter radius to avoid selecting a nearby duplicate.
+    local selectorRadius = currentTarget.type == "minecraft:wither" and 8 or 1
     local selector = string.format(
-        "@e[type=%s,distance=..1,limit=1,sort=nearest]",
-        currentTarget.type
+        "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
+        currentTarget.type,
+        selectorRadius
     )
     local positioned = string.format(
         "execute positioned %.3f %.3f %.3f run ",
@@ -942,20 +946,23 @@ local function removeWildMob(target,callback)
         currentTarget.z
     )
 
-    -- Empty the mob's death loot table before removing it. This prevents
-    -- JavaMon captures from producing ordinary Minecraft drops or XP.
+    local killTarget = function()
+        commands.run(positioned.."kill "..selector,function(ok,output)
+            if callback then callback(ok,output) end
+        end)
+    end
+
+    -- Empty the death loot table where supported. Some special mobs may reject
+    -- this entity-data change; do not let that prevent the actual removal.
     commands.run(
         positioned.."data merge entity "..selector..
             " {DeathLootTable:\"minecraft:empty\"}",
         function(marked,markOutput)
             if not marked then
-                if callback then callback(false,markOutput) end
+                killTarget()
                 return
             end
-
-            commands.run(positioned.."kill "..selector,function(ok,output)
-                if callback then callback(ok,output) end
-            end)
+            killTarget()
         end
     )
 end
@@ -1470,7 +1477,7 @@ local function openMenu()
             })
 
             styledLabel({
-                text="VERSION 0.7.6  /  MOB COLLECTION",
+                text="VERSION 0.7.7  /  MOB COLLECTION",
                 centered=true
             })
 
@@ -2249,7 +2256,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.6 loaded!")
+chat.print("JavaMon 0.7.7 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
