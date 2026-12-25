@@ -1,10 +1,10 @@
-# JavaMon 0.7.7
+# JavaMon 0.7.8
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
-- Scrollable Move Manager list; select a learned move, then choose an equipped slot to replace.
+- Scrollable Move Manager list; replacement-slot buttons stay above the list so they remain accessible while choosing a learned move.
 - Wild mob removal now falls back to a direct kill if death-loot data cannot be changed; Withers use a wider target radius.
 - Responsive menu reflow for different client window sizes and GUI scales.
 - Smaller right-side party strip showing each party member's level and HP.
