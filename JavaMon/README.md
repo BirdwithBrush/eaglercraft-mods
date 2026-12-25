@@ -17,7 +17,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 | Zombie | Husk or Drowned |
 | Skeleton | Stray, Bogged, Parched or Wither Skeleton |
 | Pig | Hoglin or Piglin |
-| Piglin | Piglin Brute or Zombified Piglin |
+| Piglin | Piglin Brute or Zombie Piglin |
 | Cow | Mooshroom |
 | Creeper | Charged Creeper (level 25 while raining; no lightning needed) |
 | Cave Spider | Spider |
@@ -28,7 +28,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 | Evoker | Illusioner |
 | Villager | Iron Golem |
 
-Branch evolutions choose randomly between available outcomes. The Guardian-to-Elder Guardian line remains as previously agreed, with Elder Guardian as its final form. Ender Dragon, Wither and Warden have no pre- or post-evolutions.
+Branch evolutions choose randomly between available outcomes. The Guardian-to-Elder Guardian line remains as previously agreed, with Elder Guardian as its final form. Ender Dragon, Wither and Warden are standalone Legendary species with no pre- or post-evolutions. Creeper weather checks use the Zeus world.weather() API.
 
 ## Controls
 - P opens the JavaMon menu.
