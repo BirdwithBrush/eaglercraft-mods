@@ -855,6 +855,7 @@ local function targetFromEntity(entity)
         health=entity.health,
         maxHealth=entity.maxHealth,
         uuid=entity.uuid,
+        distance=entity.distance,
         species=mobMap[entity.type]
     }
 end
@@ -875,7 +876,8 @@ local function targetFromLookingAt()
         z=looking.z,
         health=looking.health,
         maxHealth=looking.maxHealth,
-        uuid=looking.uuid
+        uuid=looking.uuid,
+        distance=looking.distance
     }
 
     if not validMobType(target.type) then
@@ -1011,6 +1013,8 @@ local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
         resolveThrow()
     end) end
 end
+local hasHeldJavaBall
+
 local function findTargetByUUID(uuid)
     if not uuid then return nil end
     for _,entity in ipairs(world.entities(64)) do if entity.uuid==uuid then return targetFromEntity(entity) end end
@@ -1050,7 +1054,7 @@ local function throwJavaBall(target,fromBattle)
     end)
 end
 -- A JavaBall must be in the player's main hand or offhand to use O.
-local function hasHeldJavaBall()
+hasHeldJavaBall = function()
     local held = player.heldItem()
     local offhand = player.offhandItem()
 
@@ -2088,7 +2092,7 @@ keys.bind({
 
         if battle and not battle.over then
             if battle.wildTarget then
-                captureTarget(battle.wildTarget,true)
+                throwJavaBall(battle.wildTarget,true)
             else
                 chat.print("This battle has no capturable wild target.")
             end
@@ -2101,7 +2105,7 @@ keys.bind({
             return
         end
 
-        captureTarget(target,false)
+        throwJavaBall(target,false)
     end
 })
 
