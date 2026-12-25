@@ -1,8 +1,9 @@
-# JavaMon 0.8.4
+# JavaMon 0.8.5
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
+- Version 0.8.5: both the player and the wild mob receive Resistance V and Slowness X for the battle; both effects are cleared when the battle ends.
 - Version 0.8.4: the player receives Resistance V for the entire battle; it is cleared when the battle ends through victory, capture or a full-party faint.
 - Version 0.8.3: hostile mobs that see the player nearby trigger battles automatically, and the encountered mob's vanilla AI is paused during battle.
 - Version 0.8.2: Ender Dragons now receive a much wider removal search after battle victories; Boss Mob capture chances are reduced but have a guaranteed 5% minimum.
