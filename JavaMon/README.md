@@ -1,11 +1,12 @@
-# JavaMon 0.8.0
+# JavaMon 0.8.1
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
+- Version 0.8.1: strengthened defeated-mob cleanup, widened target matching, and temporarily disables mob loot around the removal command before restoring the world's original gamerule.
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
 - Fixed Move Manager selection to use the Eaglercraft list callback's actual data argument; selected moves now register before replacement.
-- Wild mob removal now falls back to a direct kill if death-loot data cannot be changed; Withers use a wider target radius.
+- Defeated wild mobs are reliably removed after battles; captured and defeated mobs have drops and XP suppressed during removal.
 - Responsive menu reflow for different client window sizes and GUI scales.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
