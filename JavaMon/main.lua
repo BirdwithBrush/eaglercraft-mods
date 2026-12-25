@@ -1040,7 +1040,7 @@ end
 
 items.register("javaball",{
     name="JavaBall",
-    texture="minecraft:item/snowball",
+    model="minecraft:block/test_instance_block",
     stack=16,
     rarity="uncommon",
     cooldown=0.5,
@@ -2104,7 +2104,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.7 loaded!")
+chat.print("JavaMon 0.6.8 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
