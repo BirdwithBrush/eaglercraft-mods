@@ -905,17 +905,33 @@ local function removeWildMob(target,callback)
         return
     end
 
-    local command = string.format(
-        "execute positioned %.3f %.3f %.3f run kill @e[type=%s,distance=..1,limit=1,sort=nearest]",
-        currentTarget.x,
-        currentTarget.y,
-        currentTarget.z,
+    local selector = string.format(
+        "@e[type=%s,distance=..1,limit=1,sort=nearest]",
         currentTarget.type
     )
+    local positioned = string.format(
+        "execute positioned %.3f %.3f %.3f run ",
+        currentTarget.x,
+        currentTarget.y,
+        currentTarget.z
+    )
 
-    commands.run(command,function(ok,output)
-        if callback then callback(ok,output) end
-    end)
+    -- Empty the mob's death loot table before removing it. This prevents
+    -- JavaMon captures from producing ordinary Minecraft drops or XP.
+    commands.run(
+        positioned.."data merge entity "..selector..
+            " {DeathLootTable:\"minecraft:empty\"}",
+        function(marked,markOutput)
+            if not marked then
+                if callback then callback(false,markOutput) end
+                return
+            end
+
+            commands.run(positioned.."kill "..selector,function(ok,output)
+                if callback then callback(ok,output) end
+            end)
+        end
+    )
 end
 
 -- -------------------------
@@ -2059,7 +2075,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.5 loaded!")
+chat.print("JavaMon 0.6.6 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
