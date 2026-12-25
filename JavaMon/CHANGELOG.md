@@ -1,3 +1,8 @@
+## 0.6.2
+- Reworked JavaDex into a numbered, scrollable Pokédex with selectable species entries.
+- Added registration status, detailed type and base-stat panels, HP, learnable moves and evolution information.
+- Undiscovered entries remain hidden as question marks until captured; Boss Mobs are clearly marked.
+
 ## 0.6.1
 - Made the JavaDex species list vertically scrollable using the built-in list widget.
 - Sorted JavaDex entries alphabetically for easier browsing.
