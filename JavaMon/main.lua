@@ -1477,7 +1477,7 @@ local function openMenu()
             })
 
             styledLabel({
-                text="VERSION 0.7.8  /  MOB COLLECTION",
+                text="VERSION 0.7.9  /  MOB COLLECTION",
                 centered=true
             })
 
@@ -2269,7 +2269,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.8 loaded!")
+chat.print("JavaMon 0.7.9 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
