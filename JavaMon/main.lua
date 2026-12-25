@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.2
+-- JAVAMON 0.5.3
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -197,9 +197,9 @@ local function getXP(name)
     return storage.xp[name] or 0
 end
 
-local function getStats(name)
+local function getStats(name,levelOverride)
     local base = species[name] or species.Zombit
-    local level = getLevel(name)
+    local level = levelOverride or getLevel(name)
 
     return {
         maxHP=base.hp + level * 5,
@@ -323,7 +323,7 @@ local function isOwned(name)
     return false
 end
 
-local function addJavaMon(name)
+local function addJavaMon(name,startingLevel)
     if not knownSpecies(name) then
         chat.print("Unknown JavaMon: "..tostring(name))
         return
@@ -338,12 +338,30 @@ local function addJavaMon(name)
     end
 
     if storage.levels[name] == nil then
-        storage.levels[name] = 5
+        storage.levels[name] = math.max(1,math.min(50,startingLevel or 5))
         storage.xp[name] = 0
         storage.hp[name] = getMaxHP(name)
     end
 
     save()
+end
+
+local function averagePartyLevel()
+    if #storage.party == 0 then return 5 end
+    local total = 0
+    for _,name in ipairs(storage.party) do
+        total = total + getLevel(name)
+    end
+    return math.max(1,math.floor(total/#storage.party))
+end
+
+-- Wild mobs scale around the party's average level, with some variation.
+local function rollWildLevel()
+    local average = averagePartyLevel()
+    local minimum = math.max(1,average-3)
+    local maximum = math.min(50,average+3)
+    if maximum < minimum then maximum = minimum end
+    return math.random(minimum,maximum)
 end
 
 -- -------------------------
@@ -368,9 +386,9 @@ local function effectiveness(attacker,defender)
     return (typeChart[a] and typeChart[a][d]) or 1
 end
 
-local function calculateDamage(attacker,defender,move)
-    local a = getStats(attacker)
-    local d = getStats(defender)
+local function calculateDamage(attacker,defender,move,attackerLevel,defenderLevel)
+    local a = getStats(attacker,attackerLevel)
+    local d = getStats(defender,defenderLevel)
 
     local offense
     local defense
@@ -548,7 +566,7 @@ end
 
 local function captureTarget(target,fromBattle)
     if not target then
-        chat.print("No valid JavaMon target found!")
+        chat.print("No valid mob target found!")
         return
     end
 
@@ -568,12 +586,12 @@ local function captureTarget(target,fromBattle)
         if not battle or battle.over then return end
 
         if battle.enemyHP > battle.enemyMaxHP * 0.35 then
-            chat.print("Weaken the wild JavaMon before capturing it!")
+            chat.print("Weaken the wild mob before capturing it!")
             return
         end
     else
         if not passiveMobs[target.type] then
-            chat.print("Hostile JavaMon must be weakened in battle!")
+            chat.print("Hostile mobs must be weakened in battle!")
             return
         end
     end
@@ -591,7 +609,8 @@ local function captureTarget(target,fromBattle)
                 return
             end
 
-            addJavaMon(name)
+            local capturedLevel = fromBattle and battle.enemyLevel or rollWildLevel()
+            addJavaMon(name,capturedLevel)
 
             if fromBattle then
                 battle.over = true
@@ -703,11 +722,12 @@ local function startBattle(enemyName,wildTarget)
     local playerName = firstUsablePartyMember()
 
     if not playerName then
-        chat.print("You have no usable JavaMon!")
+        chat.print("You have no usable mobs!")
         return
     end
 
-    local enemyMaxHP = getMaxHP(enemyName)
+    local enemyLevel = wildTarget and rollWildLevel() or getLevel(enemyName)
+    local enemyMaxHP = getStats(enemyName,enemyLevel).maxHP
     local enemyHP = enemyMaxHP
 
     if wildTarget and wildTarget.health and wildTarget.maxHealth
@@ -720,6 +740,7 @@ local function startBattle(enemyName,wildTarget)
     battle = {
         playerName=playerName,
         enemyName=enemyName,
+        enemyLevel=enemyLevel,
         playerHP=getHP(playerName),
         enemyHP=enemyHP,
         enemyMaxHP=enemyMaxHP,
@@ -728,7 +749,7 @@ local function startBattle(enemyName,wildTarget)
         over=false,
         needsSwitch=false,
         turn=1,
-        log="A wild "..enemyName.." appeared!"
+        log="A wild "..enemyName.." (Lv."..enemyLevel..") appeared!"
     }
 
     page = "battle"
@@ -743,7 +764,7 @@ local function finishBattle()
     gainXP(battle.playerName,20)
 
     battle.log = "Victory! "..battle.enemyName..
-        " was defeated. You gained 20 XP!"
+        " (Lv."..battle.enemyLevel..") was defeated. You gained 20 XP!"
 
     if battle.wildTarget then
         removeWildMob(battle.wildTarget)
@@ -779,7 +800,9 @@ local function enemyAttack()
     local damage = calculateDamage(
         battle.enemyName,
         battle.playerName,
-        move
+        move,
+        battle.enemyLevel,
+        getLevel(battle.playerName)
     )
 
     if battle.enemyAttackDownTurns and battle.enemyAttackDownTurns > 0 then
@@ -810,7 +833,7 @@ local function useMove(moveIndex)
     if not move then return end
 
     local playerSpeed = getStats(battle.playerName).speed
-    local enemySpeed = getStats(battle.enemyName).speed
+    local enemySpeed = getStats(battle.enemyName,battle.enemyLevel).speed
 
     if enemySpeed > playerSpeed then
         enemyAttack()
@@ -832,7 +855,9 @@ local function useMove(moveIndex)
         local damage = calculateDamage(
             battle.playerName,
             battle.enemyName,
-            move
+            move,
+            getLevel(battle.playerName),
+            battle.enemyLevel
         )
 
         battle.enemyHP = math.max(0,battle.enemyHP-damage)
@@ -966,7 +991,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.2",
+                text="Version 0.5.3",
                 centered=true
             })
 
@@ -1035,7 +1060,7 @@ local function openMenu()
             -- PARTY
             elseif page == "party" then
                 s:label({
-                    text="ACTIVE PARTY ("..#storage.party.."/3)"
+                    text="ACTIVE MOBS ("..#storage.party.."/3)"
                 })
 
                 if #storage.party == 0 then
@@ -1106,7 +1131,7 @@ local function openMenu()
                 local xp = getXP(mon)
                 local xpNeeded = level * 20
 
-                s:label({text=mon.." - JAVAMON DETAILS"})
+                s:label({text=mon.." - MOB DETAILS"})
                 s:label({text="Type: "..getType(mon)})
                 s:label({text="Level: "..level})
                 s:label({text="HP: "..getHP(mon).."/"..stats.maxHP})
@@ -1173,7 +1198,7 @@ local function openMenu()
 
                 s:label({
                     text="WILD "..battle.enemyName..
-                        " - LEVEL "..getLevel(battle.enemyName)
+                        " - LEVEL "..battle.enemyLevel
                 })
 
                 s:label({
@@ -1417,7 +1442,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.2 loaded!")
+chat.print("JavaMon 0.5.3 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
