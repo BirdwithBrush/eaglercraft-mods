@@ -1,3 +1,7 @@
+## 0.7.9
+- Fixed Move Manager selection: `s:list` supplies the selected item's `data` value as the second `onSelect` argument, not the full item table.
+- Added a chat confirmation when a move is selected.
+
 ## 0.7.8
 - Fixed Move Manager layout: equipped-slot replacement buttons now appear above the scrollable learned-move list, keeping them accessible.
 - Made move selection fall back to the selected list index if the list callback omits its item argument.
