@@ -1195,6 +1195,7 @@ local function hasJavaBall()
 end
 
 local startBattle
+local setWildMobAI
 
 local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
     local function finishAttempt(success) if onComplete then onComplete(success) end end
@@ -1411,6 +1412,13 @@ startBattle = function(enemyName,wildTarget)
     }
 
     page = "battle"
+
+    -- Any wild mob involved in a battle must remain still, including
+    -- passive mobs whose JavaBall capture attempt failed.
+    if wildTarget and setWildMobAI then
+        battle.aiFrozen=true
+        setWildMobAI(wildTarget,true)
+    end
 end
 
 local function finishBattle()
@@ -1685,7 +1693,7 @@ end
 -- Eaglercraft exposes no event for damage dealt by a mob to the player.
 -- Instead, hostile mobs are detected before they reach melee range, then
 -- their vanilla AI is disabled for the duration of the turn-based battle.
-local function setWildMobAI(target,enabled,callback)
+setWildMobAI = function(target,enabled,callback)
     if not target or not target.type or not target.x or not target.y or not target.z then
         if callback then callback(false,"Target data unavailable") end
         return
