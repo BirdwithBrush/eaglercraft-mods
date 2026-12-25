@@ -1,4 +1,4 @@
-# JavaMon 0.7.0
+# JavaMon 0.7.1
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -33,6 +33,10 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 | Villager | Iron Golem |
 
 Branch evolutions choose randomly between available outcomes. The Guardian-to-Elder Guardian line remains as previously agreed, with Elder Guardian as its final form. Ender Dragon, Wither and Warden are standalone Boss Mobs with no pre- or post-evolutions. Creeper weather checks use the Zeus world.weather() API.
+
+## Installing the JavaBall model asset
+
+Keep the `assets` folder alongside `main.lua` and `metadata.json` when packaging the mod. The JavaBall model override is stored at `assets/javamon/models/item/javaball.json` and inherits Minecraft's `minecraft:item/white_shulker_box` model.
 
 ## Controls
 - P opens the JavaMon menu.
