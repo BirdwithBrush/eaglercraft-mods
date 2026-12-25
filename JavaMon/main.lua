@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.9
+-- JAVAMON 0.9.0
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -579,7 +579,21 @@ end
 
 local MOUNT_TAG = "javamon_active_mount"
 local activeMountName = nil
+local activeMountCanFly = false
 local mountBusy = false
+local getLevel
+
+-- Only larger creatures with a plausible rider-carrying build are mountable.
+-- Ordinary humanoid-sized mobs such as Zombies and Skeletons are excluded.
+local mountableSpecies = {
+    Horse=true,Donkey=true,Mule=true,Camel=true,Llama=true,TraderLlama=true,
+    Pig=true,Strider=true,IronGolem=true,Ravager=true,PolarBear=true,
+    HappyGhast=true,Ghast=true,EnderDragon=true
+}
+-- These large flying creatures receive full 3D directional controls.
+local flyingMountSpecies = {
+    HappyGhast=true,Ghast=true,EnderDragon=true
+}
 
 local function ownedSpecies(name)
     for _,list in ipairs({storage.party,storage.box}) do
@@ -614,6 +628,14 @@ local function entityIdForSpecies(name)
     return nil
 end
 
+local function canMountSpecies(name)
+    return mountableSpecies[name] == true
+end
+
+local function canFlyAsMount(name)
+    return flyingMountSpecies[name] == true
+end
+
 local function mountExtraData(name)
     if name=="Charged Creeper" then return "powered:1b," end
     if name=="Giant Slime" or name=="Giant Magma Slime" then return "Size:4," end
@@ -624,6 +646,7 @@ local function dismissMount(silent)
     if mountBusy then return end
     mountBusy=true
     activeMountName=nil
+    activeMountCanFly=false
     commands.run("ride @s dismount",function()
         commands.run("kill @e[tag="..MOUNT_TAG.."]",function(ok,output)
             mountBusy=false
@@ -643,6 +666,10 @@ local function summonMount(name)
     end
     if not knownSpecies(name) or not ownedSpecies(name) or not caughtSpecies(name) then
         chat.print("You can only summon a mob you've successfully caught.")
+        return
+    end
+    if not canMountSpecies(name) then
+        chat.print(name.." is not built to carry a rider, so it cannot be used as a mount.")
         return
     end
     local entityId=entityIdForSpecies(name)
@@ -668,7 +695,12 @@ local function summonMount(name)
                 mountBusy=false
                 if ridden then
                     activeMountName=name
-                    chat.print("Riding "..name..". W/S move, A/D steer, Shift dismounts.")
+                    activeMountCanFly=canFlyAsMount(name)
+                    if activeMountCanFly then
+                        chat.print("Riding "..name..". W/S move, A/D steer, Space rise, Ctrl descend, Shift dismounts.")
+                    else
+                        chat.print("Riding "..name..". W/S move, A/D steer, Shift dismounts.")
+                    end
                 else
                     commands.run("kill @e[tag="..MOUNT_TAG.."]")
                     chat.print("JavaMon: could not mount "..name..": "..tostring(rideOutput))
@@ -698,6 +730,15 @@ timer.every(0.05,function()
 
     local forward=keys.isDown("w")
     local backward=keys.isDown("s")
+    if activeMountCanFly then
+        local rise=keys.isDown("space")
+        local descend=keys.isDown("left.ctrl") or keys.isDown("right.ctrl")
+        if rise and not descend then
+            commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^0.18 ^")
+        elseif descend and not rise then
+            commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^-0.18 ^")
+        end
+    end
     if forward and not backward then
         commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^ ^0.22")
     elseif backward and not forward then
@@ -706,7 +747,7 @@ timer.every(0.05,function()
 end)
 
 
-local function getLevel(name)
+getLevel=function(name)
     return storage.levels[name] or 5
 end
 
@@ -2842,7 +2883,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.9 loaded!")
+chat.print("JavaMon 0.9.0 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
