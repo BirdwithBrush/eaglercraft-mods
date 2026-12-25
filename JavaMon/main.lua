@@ -950,9 +950,14 @@ local function hasJavaBall()
     return false
 end
 
-local function captureTarget(target,fromBattle)
+local function captureTarget(target,fromBattle,onComplete)
+    local function finishAttempt(success)
+        if onComplete then onComplete(success) end
+    end
+
     if not target then
         chat.print("No valid mob target found!")
+        finishAttempt(false)
         return
     end
 
@@ -960,24 +965,31 @@ local function captureTarget(target,fromBattle)
 
     if not knownSpecies(name) then
         chat.print("This mob cannot be captured.")
+        finishAttempt(false)
         return
     end
 
     if not hasJavaBall() then
         chat.print("You need a JavaBall!")
+        finishAttempt(false)
         return
     end
 
     if fromBattle then
-        if not battle or battle.over then return end
+        if not battle or battle.over then
+            finishAttempt(false)
+            return
+        end
 
         if battle.enemyHP > battle.enemyMaxHP * 0.35 then
             chat.print("Weaken the wild mob before capturing it!")
+            finishAttempt(false)
             return
         end
     else
         if not passiveMobs[target.type] then
             chat.print("Hostile mobs must be weakened in battle!")
+            finishAttempt(false)
             return
         end
     end
@@ -985,6 +997,7 @@ local function captureTarget(target,fromBattle)
     removeWildMob(target,function(ok,output)
         if not ok then
             chat.print("Capture failed: "..tostring(output))
+            finishAttempt(false)
             return
         end
 
@@ -992,13 +1005,14 @@ local function captureTarget(target,fromBattle)
         commands.run("clear @s javamon:javaball 1",function(ballOK,ballOutput)
             if not ballOK then
                 chat.print("Could not consume JavaBall: "..tostring(ballOutput))
+                finishAttempt(false)
                 return
             end
 
             local capturedLevel = fromBattle and battle.enemyLevel or rollWildLevel()
             addJavaMon(name,capturedLevel)
 
-            if fromBattle then
+            if fromBattle and battle and not battle.over then
                 battle.over = true
                 battle.log = "You captured "..name.."!"
                 battle.captured = true
@@ -1006,6 +1020,7 @@ local function captureTarget(target,fromBattle)
             end
 
             save()
+            finishAttempt(true)
         end)
     end)
 end
@@ -1859,7 +1874,21 @@ local function openMenu()
 
                     if battle.wildTarget then
                         styledLabel({
-                            text="Use a JavaBall when the wild mob is weakened."
+                            text="CAPTURE WILD MOB"
+                        })
+
+                        s:button({
+                            text=hasJavaBall() and "Throw JavaBall" or "Need a JavaBall",
+                            disabled=not hasJavaBall(),
+                            onClick=function()
+                                captureTarget(battle.wildTarget,true,function()
+                                    s:rebuild()
+                                end)
+                            end
+                        })
+
+                        styledLabel({
+                            text="Capture chance is guaranteed once the wild mob is at 35% HP or lower."
                         })
                     end
                 end
@@ -2075,7 +2104,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.6 loaded!")
+chat.print("JavaMon 0.6.7 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
