@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.3
+-- JAVAMON 0.5.4
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -195,6 +195,12 @@ end
 
 local function getXP(name)
     return storage.xp[name] or 0
+end
+
+-- XP needed to advance from the current level:
+-- Level 1 = 20, level 2 = 40, level 3 = 80, and so on.
+local function xpForNextLevel(level)
+    return 20 * (2 ^ (level - 1))
 end
 
 local function getStats(name,levelOverride)
@@ -420,8 +426,8 @@ local function gainXP(name,amount)
     local level = getLevel(name)
     local leveled = false
 
-    while storage.xp[name] >= level * 20 do
-        storage.xp[name] = storage.xp[name] - level * 20
+    while storage.xp[name] >= xpForNextLevel(level) do
+        storage.xp[name] = storage.xp[name] - xpForNextLevel(level)
         level = level + 1
         storage.levels[name] = level
         leveled = true
@@ -991,7 +997,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.3",
+                text="Version 0.5.4",
                 centered=true
             })
 
@@ -1129,7 +1135,7 @@ local function openMenu()
                 local base = species[mon]
                 local level = getLevel(mon)
                 local xp = getXP(mon)
-                local xpNeeded = level * 20
+                local xpNeeded = xpForNextLevel(level)
 
                 s:label({text=mon.." - MOB DETAILS"})
                 s:label({text="Type: "..getType(mon)})
@@ -1442,7 +1448,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.3 loaded!")
+chat.print("JavaMon 0.5.4 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
