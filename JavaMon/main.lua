@@ -559,7 +559,17 @@ local function getMoves(name)
     local equipped = storage.equippedMoves[name]
     local changed = false
 
-    -- Migration: add newly introduced shared-type moves to existing saves.
+    -- Remove retired custom/generated attacks from existing saves.
+    local validMoves={}
+    for _,move in ipairs(getLearnset(name)) do validMoves[move.name]=true end
+    for i=#learned,1,-1 do
+        if not validMoves[learned[i]] then table.remove(learned,i); changed=true end
+    end
+    for i=#equipped,1,-1 do
+        if not validMoves[equipped[i]] then table.remove(equipped,i); changed=true end
+    end
+
+    -- Teach every authentic move this species has reached the level for.
     for _,move in ipairs(getLearnset(name)) do
         if (move.level or 1) <= getLevel(name) then
             local alreadyKnown = false
@@ -1472,10 +1482,12 @@ local function useMove(moveIndex)
 
         battle.enemyHP = math.max(0,battle.enemyHP-damage)
 
-        local effectivenessValue = effectiveness(
-            battle.playerName,
-            battle.enemyName
-        )
+        local effectivenessValue=1
+        local attackingType=move.type or getTypes(battle.playerName)[1]
+        for _,defenderType in ipairs(getTypes(battle.enemyName)) do
+            local row=typeChart[attackingType]
+            effectivenessValue=effectivenessValue*((row and row[defenderType]) or 1)
+        end
 
         local effectText = ""
 
