@@ -246,7 +246,7 @@ local function getLearnset(name)
         end
     end
 
-    for _,move in ipairs(getLearnset(name)) do
+    for _,move in ipairs(data.moves) do
         addMove(move,getTypes(name)[1])
     end
     for _,typeName in ipairs(getTypes(name)) do
@@ -329,21 +329,29 @@ local function getStats(name,levelOverride)
 end
 
 local function getMoves(name)
-    local data = species[name] or species.Zombit
-    if not storage.equippedMoves[name] then
-        storage.equippedMoves[name] = {}
-        storage.learnedMoves[name] = storage.learnedMoves[name] or {}
-        for _,move in ipairs(getLearnset(name)) do
-            if (move.level or 1) <= getLevel(name) then
-                table.insert(storage.learnedMoves[name],move.name)
-                if #storage.equippedMoves[name] < 4 then
-                    table.insert(storage.equippedMoves[name],move.name)
-                end
+    storage.equippedMoves[name] = storage.equippedMoves[name] or {}
+    storage.learnedMoves[name] = storage.learnedMoves[name] or {}
+    local learned = storage.learnedMoves[name]
+    local equipped = storage.equippedMoves[name]
+    local changed = false
+
+    -- Migration: add newly introduced shared-type moves to existing saves.
+    for _,move in ipairs(getLearnset(name)) do
+        if (move.level or 1) <= getLevel(name) then
+            local alreadyKnown = false
+            for _,known in ipairs(learned) do
+                if known == move.name then alreadyKnown = true break end
+            end
+            if not alreadyKnown then
+                table.insert(learned,move.name)
+                if #equipped < 4 then table.insert(equipped,move.name) end
+                changed = true
             end
         end
-        save()
     end
-    return storage.equippedMoves[name]
+
+    if changed then save() end
+    return equipped
 end
 
 local function findMove(name,moveName)
@@ -363,12 +371,11 @@ local function getMoveDetails(name)
 end
 
 local function learnMovesAtLevel(name,level)
-    local data = species[name] or species.Zombit
     storage.learnedMoves[name] = storage.learnedMoves[name] or {}
     local learned = storage.learnedMoves[name]
     local equipped = getMoves(name)
 
-    for _,move in ipairs(data.moves) do
+    for _,move in ipairs(getLearnset(name)) do
         if move.level == level then
             local alreadyKnown = false
             for _,known in ipairs(learned) do
