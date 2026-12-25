@@ -1369,7 +1369,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.6.2",
+                text="Version 0.6.3",
                 centered=true
             })
 
@@ -1645,8 +1645,8 @@ local function openMenu()
                 s:label({text="SPECIES LIST  |  Select an entry to inspect it"})
                 s:list({
                     items=dexItems,
-                    height=150,
-                    itemHeight=22,
+                    height=math.max(72,math.min(150,math.floor((s.height or game.height())*0.22))),
+                    itemHeight=math.max(18,math.min(22,math.floor((s.height or game.height())*0.035))),
                     onSelect=function(index,item)
                         if item and item.data then
                             selectedDexName = item.data
@@ -1858,11 +1858,90 @@ local function openMenu()
                     s:close()
                 end
             })
+
+            -- Reflow every widget to the current window size. init runs again
+            -- whenever the client window is resized or its GUI scale changes.
+            local screenWidth = s.width or game.width()
+            local screenHeight = s.height or game.height()
+            local maxWidth = math.max(180,math.min(360,screenWidth-24))
+            local widgets = s:widgets()
+            local topY = nil
+            local bottomY = 0
+            for _,widget in ipairs(widgets) do
+                if widget.y ~= nil then
+                    topY = topY and math.min(topY,widget.y) or widget.y
+                    bottomY = math.max(bottomY,widget.y+(widget.height or 20))
+                end
+            end
+            topY = topY or 8
+            local contentHeight = math.max(1,bottomY-topY)
+            local verticalScale = math.min(1,(screenHeight-24)/contentHeight)
+            verticalScale = math.max(0.72,verticalScale)
+
+            for _,widget in ipairs(widgets) do
+                if widget.x ~= nil and widget.width ~= nil then
+                    widget.width = math.min(widget.width,maxWidth)
+                    widget.x = math.floor((screenWidth-widget.width)/2)
+                end
+                if widget.y ~= nil then
+                    widget.y = math.floor(topY+(widget.y-topY)*verticalScale)
+                end
+                if widget.height ~= nil and verticalScale < 1 then
+                    widget.height = math.max(18,math.floor(widget.height*verticalScale))
+                end
+            end
         end
     })
 
     ui.open(screen)
 end
+
+-- -------------------------
+-- PARTY HUD
+-- -------------------------
+
+-- A compact right-side party strip, similar to the party displays in
+-- PokéBedrock and Pixelmon. Drawing uses GUI pixels, so it follows GUI scale.
+hud.add("javamon_party",function(ctx)
+    if not world.exists() or #storage.party == 0 then return end
+
+    local screenWidth = ctx.width
+    local screenHeight = ctx.height
+    local compact = screenWidth < 520
+    local panelWidth = math.max(94,math.min(compact and 112 or 142,screenWidth*0.22))
+    local rowHeight = compact and 29 or 34
+    local panelHeight = 8 + (#storage.party * rowHeight)
+    local x = math.max(3,screenWidth-panelWidth-6)
+    local y = math.max(6,math.min(38,screenHeight*0.06))
+
+    ctx:rect(x,y,panelWidth,panelHeight,"#B0101724")
+    ctx:outline(x,y,panelWidth,panelHeight,"#806D9CCB")
+    ctx:text("JAVAMON PARTY",x+5,y+4,"#FFE6B85C")
+
+    for index,name in ipairs(storage.party) do
+        local rowY = y+17+(index-1)*rowHeight
+        local hp = getHP(name)
+        local maxHP = math.max(1,getMaxHP(name))
+        local ratio = math.max(0,math.min(1,hp/maxHP))
+        local displayName = name == "IronGolem" and "Iron Golem" or name
+        local nameLimit = compact and 11 or 16
+        if #displayName > nameLimit then
+            displayName = string.sub(displayName,1,nameLimit-2)..".."
+        end
+
+        ctx:rect(x+4,rowY,panelWidth-8,rowHeight-3,"#70283242")
+        ctx:text(index..". "..displayName,x+8,rowY+3,"#FFFFFFFF")
+        local levelText = "Lv."..getLevel(name)
+        ctx:text(levelText,x+panelWidth-ctx:textWidth(levelText)-7,rowY+3,"#FFB8CDE3")
+
+        local barX,barY = x+8,rowY+(compact and 16 or 18)
+        local barWidth = panelWidth-16
+        ctx:rect(barX,barY,barWidth,4,"#FF542F39")
+        local barColor = ratio > 0.5 and "#FF55C878" or (ratio > 0.2 and "#FFFFC857" or "#FFFF5A5A")
+        if ratio > 0 then ctx:rect(barX,barY,barWidth*ratio,4,barColor) end
+        ctx:text(hp.."/"..maxHP,barX,barY+5,"#FFD8E2EE")
+    end
+end)
 
 -- -------------------------
 -- KEYBIND
@@ -1967,7 +2046,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.2 loaded!")
+chat.print("JavaMon 0.6.3 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
