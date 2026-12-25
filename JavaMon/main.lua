@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.3
+-- JAVAMON 0.8.4
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -49,6 +49,20 @@ local battle = nil
 local encounterTimer = 0
 local encounterMessage = ""
 local lastEncounterUUID = nil
+
+-- Resistance V protects the player from ordinary damage while a battle is active.
+-- Minecraft effect amplifiers are zero-based, so amplifier 4 is Resistance V.
+local function grantBattleResistance()
+    commands.run("effect give @s minecraft:resistance 999999 4 true",function(ok,output)
+        if not ok then chat.print("JavaMon: could not apply battle Resistance V: "..tostring(output)) end
+    end)
+end
+
+local function clearBattleResistance()
+    commands.run("effect clear @s minecraft:resistance",function(ok,output)
+        if not ok then chat.print("JavaMon: could not clear battle Resistance: "..tostring(output)) end
+    end)
+end
 
 local function save()
     mod.save()
@@ -1230,7 +1244,7 @@ local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
         removeWildMob(target,function(ok,output)
             if not ok then chat.print('Capture failed: '..tostring(output)); finishAttempt(false); return end
             addJavaMon(name,captureLevel)
-            if fromBattle and battle and not battle.over then battle.over=true; battle.log='You captured '..name..'!'; battle.captured=true; battle.wildTarget=nil end
+            if fromBattle and battle and not battle.over then battle.over=true; clearBattleResistance(); battle.log='You captured '..name..'!'; battle.captured=true; battle.wildTarget=nil end
             save(); finishAttempt(true)
         end)
     end
@@ -1412,6 +1426,7 @@ startBattle = function(enemyName,wildTarget)
     }
 
     page = "battle"
+    grantBattleResistance()
 
     -- Any wild mob involved in a battle must remain still, including
     -- passive mobs whose JavaBall capture attempt failed.
@@ -1426,6 +1441,7 @@ local function finishBattle()
 
     battle.over = true
     battle.needsSwitch = false
+    clearBattleResistance()
 
     -- Wild mobs award half the XP needed to advance from their level.
     -- Scripted/demo battles keep their original fixed 20 XP reward.
@@ -1457,6 +1473,7 @@ local function checkFaint()
         if not hasOtherUsableMember(battle.playerName) then
             battle.over = true
             battle.needsSwitch = false
+            clearBattleResistance()
             battle.log = "All your mobs have fainted!"
             restoreBattleMob()
         else
@@ -2594,7 +2611,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.3 loaded!")
+chat.print("JavaMon 0.8.4 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
