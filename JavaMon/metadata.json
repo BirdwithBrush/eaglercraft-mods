@@ -7,11 +7,11 @@
   "id": "javamon",
   "main": "main.lua",
   "name": "JavaMon",
-  "description": "Sleek monochrome Minecraft mob collection and turn-based battles; defeated wild mobs drop normal loot; captured mobs are removed without drops or XP. Owned mobs can be summoned as peaceful, steerable mounts.",
+  "description": "Sleek monochrome Minecraft mob collection and turn-based battles; defeated wild mobs drop normal loot; captured mobs are removed without drops or XP. Successfully caught mobs can be summoned as peaceful, steerable mounts with visible name-and-level tags.",
   "minecraft": [
     "26.3"
   ],
-  "version": "0.8.8",
+  "version": "0.8.9",
   "permissions": [
     "commands"
   ]
