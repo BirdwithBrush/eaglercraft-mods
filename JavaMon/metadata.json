@@ -9,7 +9,7 @@
   "name": "JavaMon",
   "description": "Creature collection and turn-based battles for Eaglercraft. Includes Villager evolution.",
   "minecraft": ["26.3"],
-  "version": "0.5.1",
+  "version": "0.5.2",
   "permissions": [
     "commands"
   ]
