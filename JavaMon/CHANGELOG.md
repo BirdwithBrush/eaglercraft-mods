@@ -1,5 +1,6 @@
-## 0.6.9
-- Changed the JavaBall visual from the Test Instance Block to Minecraft's Jigsaw Block item model; retained its existing snowball-like use handling, capture logic, stack size, rarity, cooldown, tooltip and recipe.
+## 0.7.0
+- Increased JavaBall stack size from 16 to 32.
+- Kept the Minecraft Jigsaw Block item model and existing snowball-like use handling, capture logic, rarity, cooldown, tooltip and crafting recipe.
 
 ## 0.6.8
 - Changed the JavaBall visual to use Minecraft's Test Instance Block item model; retained its existing item behavior, stack size, rarity, cooldown, tooltip, capture logic and recipe.
