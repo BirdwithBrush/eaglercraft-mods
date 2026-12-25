@@ -1,3 +1,8 @@
+## 0.8.8
+- Added summon-and-ride buttons for owned mobs in Party and Storage.
+- Added `/javamonride <species>` and `/javamondismount` commands.
+- Summoned mounts have AI disabled, preventing hostile mounts from attacking; custom WASD movement and steering work across supported mob types. Shift dismounts.
+
 ## 0.8.7
 - Restored normal Minecraft loot drops for wild mobs defeated in JavaMon battles, respecting the world's `doMobLoot` gamerule.
 - Kept captured mobs' removal drop-free, so catching a mob does not generate loot or XP.
