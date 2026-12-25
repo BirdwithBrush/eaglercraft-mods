@@ -219,7 +219,7 @@ local extraSpecies = {
     Horse={"Normal"}, Llama={"Normal"}, Mule={"Ground"}, Ocelot={"Normal"},
     Panda={"Normal"}, Parrot={"Flying"}, PolarBear={"Ice"}, Rabbit={"Normal"}, Allay={"Fairy","Flying"}, Armadillo={"Normal"}, Creaking={"Ghost","Grass"}, HappyGhast={"Ghost","Flying"},
     Sniffer={"Grass"}, Squid={"Water"}, GlowSquid={"Water","Psychic"},
-    Tadpole={"Water"}, Turtle={"Water","Ground"}, Wolf={"Normal"}, Dolphin={"Water"},
+    Tadpole={"Water"}, Turtle={"Water","Ground"}, Wolf={"Normal"}, Dolphin={"Water"}, SnowGolem={"Ice"}, TraderLlama={"Normal"}, WanderingTrader={"Normal"},
     Pufferfish={"Water","Poison"}, Salmon={"Water"}, Cod={"Water"}, TropicalFish={"Water"},
     SkeletonHorse={"Ghost"}, ZombieHorse={"Ghost"},
     EnderDragon={"Dragon","Flying"}, Wither={"Ghost","Dark"}, Warden={"Dark","Fighting"}
@@ -373,7 +373,7 @@ local mobMap = {
     ["minecraft:parrot"]="Parrot",["minecraft:polar_bear"]="PolarBear",
     ["minecraft:rabbit"]="Rabbit",["minecraft:sniffer"]="Sniffer",["minecraft:squid"]="Squid",
     ["minecraft:glow_squid"]="GlowSquid",["minecraft:tadpole"]="Tadpole",
-    ["minecraft:turtle"]="Turtle",["minecraft:wolf"]="Wolf",["minecraft:dolphin"]="Dolphin",
+    ["minecraft:turtle"]="Turtle",["minecraft:wolf"]="Wolf",["minecraft:dolphin"]="Dolphin",["minecraft:snow_golem"]="SnowGolem",["minecraft:trader_llama"]="TraderLlama",["minecraft:wandering_trader"]="WanderingTrader",
     ["minecraft:pufferfish"]="Pufferfish",["minecraft:salmon"]="Salmon",
     ["minecraft:cod"]="Cod",["minecraft:tropical_fish"]="TropicalFish",
     ["minecraft:skeleton_horse"]="SkeletonHorse",["minecraft:zombie_horse"]="ZombieHorse",
@@ -392,7 +392,7 @@ for _,id in ipairs({
     "minecraft:phantom","minecraft:slime","minecraft:guardian","minecraft:elder_guardian",
     "minecraft:evoker","minecraft:vindicator","minecraft:pillager","minecraft:ravager",
     "minecraft:vex","minecraft:shulker","minecraft:breeze","minecraft:ender_dragon",
-    "minecraft:wither","minecraft:warden"
+    "minecraft:wither","minecraft:warden","minecraft:enderman"
 }) do passiveMobs[id]=nil end
 local hostileMobs={}
 for id in pairs(mobMap) do if not passiveMobs[id] then hostileMobs[id]=true end end
@@ -575,15 +575,8 @@ local evolutionRules={
     Villager={{to="IronGolem",level=20}}
 }
 local function rainingNow()
-    if world.isRaining then
-        local ok,v=pcall(world.isRaining)
-        if ok then return v==true end
-    end
-    if world.raining then
-        local ok,v=pcall(world.raining)
-        if ok then return v==true end
-    end
-    return false
+    local ok,weather=pcall(world.weather)
+    return ok and (weather=="rain" or weather=="thunder")
 end
 local function evolveSpecies(oldName,newName)
     local oldMax=getMaxHP(oldName)
