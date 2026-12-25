@@ -942,7 +942,7 @@ local function useMove(moveIndex)
     if battle.needsSwitch then return end
     if battle.playerHP <= 0 or battle.enemyHP <= 0 then return end
 
-    local moves = getMoves(battle.playerName)
+    local moves = getMoveDetails(battle.playerName)
     local move = moves[moveIndex]
 
     if not move then return end
@@ -1444,7 +1444,7 @@ local function openMenu()
                 else
                     s:label({text="CHOOSE A MOVE"})
 
-                    for i,move in ipairs(getMoves(battle.playerName)) do
+                    for i,move in ipairs(getMoveDetails(battle.playerName)) do
                         local index = i
 
                         s:button({
