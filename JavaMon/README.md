@@ -1,9 +1,9 @@
-# JavaMon 0.8.9
+# JavaMon 0.9.0
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
-- Version 0.8.9: mounts are restricted to successfully caught species; each summoned mob displays a visible name tag with its species name and current level. Version 0.8.8 controls remain: WASD movement/steering and Shift to dismount.
+- Version 0.9.0: mount eligibility is limited to caught, suitably large species (including Iron Golems); small humanoid mobs such as Zombies cannot carry riders. Happy Ghasts, Ghasts and Ender Dragons support directional flight: W/S move, A/D steer, Space rises, Ctrl descends, and Shift dismounts. Every mount keeps its visible species-and-level name tag.
 - Version 0.8.7: wild mobs defeated in JavaMon battles now drop their normal Minecraft loot (subject to the world's `doMobLoot` gamerule); captured mobs still produce no drops or XP.
 - Version 0.8.6: failed mob-pause commands no longer print repeated chat errors or retry continuously for the same encountered mob.
 - Version 0.8.5: both the player and the wild mob receive Resistance V and Slowness X for the battle; both effects are cleared when the battle ends.
@@ -49,7 +49,7 @@ Branch evolutions choose randomly between available outcomes. The Guardian-to-El
 Keep the `models` folder alongside `main.lua` and `metadata.json` when packaging the mod. The JavaBall model file must be at `models/item/javaball.json` inside the mod package. It inherits Minecraft's `minecraft:item/white_shulker_box` model.
 
 ## Controls
-- P opens the JavaMon menu. Use the Party or Storage screen's Summon & Ride button to mount a successfully caught mob; W/S move, A/D steer, and Shift dismounts.
+- P opens the JavaMon menu. Use the Party or Storage screen's Summon & Ride button to mount a successfully caught mob; W/S move and A/D steer; flying mounts also use Space to rise and Ctrl to descend. Shift dismounts.
 - Hold a JavaBall in either hand and press O to throw it at the mob you're looking at.
 - /javamon opens the menu.
 - /javamonbattle Skeleton starts a battle demo.
