@@ -7,9 +7,9 @@
   "id": "javamon",
   "main": "main.lua",
   "name": "JavaMon",
-  "description": "Mob collection and turn-based battles for Eaglercraft. Includes learnable moves, move management, wild level variation and Villager evolution.",
+  "description": "Mob collection and turn-based battles for Eaglercraft. Includes Pokémon typings, type effectiveness, shared type moves, move management, wild level variation and Villager evolution.",
   "minecraft": ["26.3"],
-  "version": "0.5.7",
+  "version": "0.5.8",
   "permissions": [
     "commands"
   ]
