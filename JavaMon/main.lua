@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.8
+-- JAVAMON 0.8.9
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -14,6 +14,7 @@ storage.xp = storage.xp or {}
 storage.hp = storage.hp or {}
 storage.learnedMoves = storage.learnedMoves or {}
 storage.equippedMoves = storage.equippedMoves or {}
+storage.caught = storage.caught or {}
 storage.encounters = storage.encounters ~= false
 
 -- Rename the original custom JavaMon labels to their Minecraft mob names.
@@ -589,6 +590,20 @@ local function ownedSpecies(name)
     return false
 end
 
+local function caughtSpecies(name)
+    for _,caughtName in ipairs(storage.caught) do
+        if caughtName==name then return true end
+    end
+    return false
+end
+
+local function recordCaughtSpecies(name)
+    if not caughtSpecies(name) then
+        table.insert(storage.caught,name)
+        save()
+    end
+end
+
 local function entityIdForSpecies(name)
     if name=="Charged Creeper" then return "minecraft:creeper" end
     if name=="Giant Slime" then return "minecraft:slime" end
@@ -626,8 +641,8 @@ local function summonMount(name)
         chat.print("You cannot summon a mount during a battle.")
         return
     end
-    if not knownSpecies(name) or not ownedSpecies(name) then
-        chat.print("You can only summon a mob you've caught and own.")
+    if not knownSpecies(name) or not ownedSpecies(name) or not caughtSpecies(name) then
+        chat.print("You can only summon a mob you've successfully caught.")
         return
     end
     local entityId=entityIdForSpecies(name)
@@ -638,7 +653,10 @@ local function summonMount(name)
     if mountBusy then return end
     mountBusy=true
 
-    local nbt="{Tags:["..string.format("%q",MOUNT_TAG).."],NoAI:1b,PersistenceRequired:1b,"..mountExtraData(name).."}"
+    local mountLevel=getLevel(name)
+    local displayName=name.." Lv."..mountLevel
+    local customName='{"text":"'..displayName..'"}'
+    local nbt="{Tags:["..string.format("%q",MOUNT_TAG).."],NoAI:1b,PersistenceRequired:1b,CustomName:"..string.format("%q",customName)..",CustomNameVisible:1b,"..mountExtraData(name).."}"
     commands.run("kill @e[tag="..MOUNT_TAG.."]",function()
         commands.run("execute at @s run summon "..entityId.." ~ ~ ~ "..nbt,function(spawned,spawnOutput)
             if not spawned then
@@ -1421,6 +1439,7 @@ local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
         end
         removeWildMob(target,function(ok,output)
             if not ok then chat.print('Capture failed: '..tostring(output)); finishAttempt(false); return end
+            recordCaughtSpecies(name)
             addJavaMon(name,captureLevel)
             if fromBattle and battle and not battle.over then battle.over=true; clearBattleEffects(battle.wildTarget); battle.log='You captured '..name..'!'; battle.captured=true; battle.wildTarget=nil end
             save(); finishAttempt(true)
@@ -2823,7 +2842,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.8 loaded!")
+chat.print("JavaMon 0.8.9 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
