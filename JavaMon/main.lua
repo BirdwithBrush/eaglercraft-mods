@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.6
+-- JAVAMON 0.5.7
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -12,6 +12,8 @@ storage.box = storage.box or {}
 storage.levels = storage.levels or {}
 storage.xp = storage.xp or {}
 storage.hp = storage.hp or {}
+storage.learnedMoves = storage.learnedMoves or {}
+storage.equippedMoves = storage.equippedMoves or {}
 storage.encounters = storage.encounters ~= false
 
 local MAX_PARTY = 3
@@ -38,7 +40,9 @@ local species = {
             {name="Rotten Claw",power=18,category="physical"},
             {name="Grave Slam",power=25,category="physical"},
             {name="Toxic Breath",power=20,category="special"},
-            {name="Dark Pulse",power=28,category="special"}
+            {name="Dark Pulse",power=28,category="special"},
+            {name="Grave Howl",power=32,category="special",level=8},
+            {name="Crypt Crusher",power=40,category="physical",level=15}
         }
     },
 
@@ -49,7 +53,9 @@ local species = {
             {name="Bone Shot",power=20,category="physical"},
             {name="Bone Barrage",power=27,category="physical"},
             {name="Shadow Bolt",power=25,category="special"},
-            {name="Soul Arrow",power=32,category="special"}
+            {name="Soul Arrow",power=32,category="special"},
+            {name="Ribcage Trap",power=0,category="status",effect="weaken",level=8},
+            {name="Phantom Volley",power=40,category="special",level=15}
         }
     },
 
@@ -60,7 +66,9 @@ local species = {
             {name="Body Slam",power=20,category="physical"},
             {name="Spark Bite",power=25,category="physical"},
             {name="Static Burst",power=28,category="special"},
-            {name="Explosion",power=38,category="special"}
+            {name="Explosion",power=38,category="special"},
+            {name="Fuse Rush",power=34,category="physical",level=8},
+            {name="Mega Detonation",power=48,category="special",level=15}
         }
     },
 
@@ -71,7 +79,9 @@ local species = {
             {name="Headbutt",power=20,category="physical"},
             {name="Stomp",power=24,category="physical"},
             {name="Milk Spray",power=15,category="special"},
-            {name="Heavy Charge",power=30,category="physical"}
+            {name="Heavy Charge",power=30,category="physical"},
+            {name="Pasture Slam",power=35,category="physical",level=8},
+            {name="Restoring Moo",power=0,category="status",effect="heal",level=15}
         }
     },
 
@@ -82,7 +92,9 @@ local species = {
             {name="Tackle",power=18,category="physical"},
             {name="Tusks",power=25,category="physical"},
             {name="Mud Shot",power=20,category="special"},
-            {name="Wild Charge",power=30,category="physical"}
+            {name="Wild Charge",power=30,category="physical"},
+            {name="Mud Barrage",power=34,category="special",level=8},
+            {name="Boar Rush",power=42,category="physical",level=15}
         }
     },
 
@@ -93,7 +105,9 @@ local species = {
             {name="Headbutt",power=18,category="physical"},
             {name="Woolly Slam",power=23,category="physical"},
             {name="Leaf Puff",power=20,category="special"},
-            {name="Nature Burst",power=28,category="special"}
+            {name="Nature Burst",power=28,category="special"},
+            {name="Bramble Guard",power=0,category="status",effect="weaken",level=8},
+            {name="Verdant Crash",power=40,category="special",level=15}
         }
     },
 
@@ -104,7 +118,9 @@ local species = {
             {name="Peck",power=18,category="physical"},
             {name="Wing Flap",power=20,category="physical"},
             {name="Feather Shot",power=23,category="special"},
-            {name="Quick Peck",power=27,category="physical"}
+            {name="Quick Peck",power=27,category="physical"},
+            {name="Feather Storm",power=33,category="special",level=8},
+            {name="Skystrike",power=42,category="physical",level=15}
         }
     },
 
@@ -115,7 +131,9 @@ local species = {
             {name="Bite",power=20,category="physical"},
             {name="Web Strike",power=23,category="physical"},
             {name="Venom Spit",power=28,category="special"},
-            {name="Poison Fang",power=32,category="physical"}
+            {name="Poison Fang",power=32,category="physical"},
+            {name="Web Snare",power=0,category="status",effect="weaken",level=8},
+            {name="Venom Burst",power=42,category="special",level=15}
         }
     },
 
@@ -126,7 +144,9 @@ local species = {
             {name="Trade Bonk",power=18,category="physical"},
             {name="Emerald Toss",power=22,category="special"},
             {name="Bell Chime",power=20,category="special"},
-            {name="Desperate Strike",power=27,category="physical"}
+            {name="Desperate Strike",power=27,category="physical"},
+            {name="Supply Drop",power=33,category="special",level=8},
+            {name="Iron Gavel",power=40,category="physical",level=15}
         }
     },
 
@@ -137,7 +157,9 @@ local species = {
             {name="Iron Fist",power=28,category="physical"},
             {name="Heavy Slam",power=35,category="physical"},
             {name="Crushing Blow",power=40,category="physical"},
-            {name="Groundbreaker",power=32,category="physical"}
+            {name="Groundbreaker",power=32,category="physical"},
+            {name="Fortress Stance",power=0,category="status",effect="weaken",level=8},
+            {name="Colossus Quake",power=48,category="physical",level=15}
         }
     },
 
@@ -148,7 +170,9 @@ local species = {
             {name="Hex Bolt",power=25,category="special"},
             {name="Weakening Hex",power=0,category="status",effect="weaken"},
             {name="Potion Burst",power=30,category="special"},
-            {name="Arcane Storm",power=38,category="special"}
+            {name="Arcane Storm",power=38,category="special"},
+            {name="Cursed Mist",power=0,category="status",effect="weaken",level=8},
+            {name="Eldritch Burst",power=48,category="special",level=15}
         }
     }
 }
@@ -225,7 +249,84 @@ local function getStats(name,levelOverride)
 end
 
 local function getMoves(name)
-    return (species[name] or species.Zombit).moves
+    local data = species[name] or species.Zombit
+    if not storage.equippedMoves[name] then
+        storage.equippedMoves[name] = {}
+        storage.learnedMoves[name] = storage.learnedMoves[name] or {}
+        for _,move in ipairs(data.moves) do
+            if (move.level or 1) <= getLevel(name) then
+                table.insert(storage.learnedMoves[name],move.name)
+                if #storage.equippedMoves[name] < 4 then
+                    table.insert(storage.equippedMoves[name],move.name)
+                end
+            end
+        end
+        save()
+    end
+    return storage.equippedMoves[name]
+end
+
+local function findMove(name,moveName)
+    for _,move in ipairs((species[name] or species.Zombit).moves) do
+        if move.name == moveName then return move end
+    end
+    return nil
+end
+
+local function getMoveDetails(name)
+    local result = {}
+    for _,moveName in ipairs(getMoves(name)) do
+        local move = findMove(name,moveName)
+        if move then table.insert(result,move) end
+    end
+    return result
+end
+
+local function learnMovesAtLevel(name,level)
+    local data = species[name] or species.Zombit
+    storage.learnedMoves[name] = storage.learnedMoves[name] or {}
+    local learned = storage.learnedMoves[name]
+    local equipped = getMoves(name)
+
+    for _,move in ipairs(data.moves) do
+        if move.level == level then
+            local alreadyKnown = false
+            for _,known in ipairs(learned) do
+                if known == move.name then alreadyKnown = true end
+            end
+            if not alreadyKnown then
+                table.insert(learned,move.name)
+                if #equipped < 4 then
+                    table.insert(equipped,move.name)
+                    chat.print(name.." learned "..move.name.."!")
+                else
+                    chat.print(name.." can learn "..move.name.."! Manage its moves in the Stats menu.")
+                end
+            end
+        end
+    end
+    save()
+end
+
+local function equipMove(name,moveName,slot)
+    local learned = storage.learnedMoves[name] or {}
+    local isLearned = false
+    for _,known in ipairs(learned) do
+        if known == moveName then isLearned = true end
+    end
+    if not isLearned or not findMove(name,moveName) then return false end
+
+    local equipped = getMoves(name)
+    if not equipped[slot] then return false end
+    for i,known in ipairs(equipped) do
+        if known == moveName then
+            chat.print(name.." already has "..moveName.." equipped.")
+            return false
+        end
+    end
+    equipped[slot] = moveName
+    save()
+    return true
 end
 
 local function getType(name)
@@ -440,6 +541,7 @@ local function gainXP(name,amount)
         leveled = true
 
         chat.print(name.." reached level "..level.."!")
+        learnMovesAtLevel(name,level)
     end
 
     if leveled then
@@ -807,7 +909,7 @@ local function enemyAttack()
     if battle.enemyHP <= 0 then return end
     if battle.playerHP <= 0 then return end
 
-    local moves = getMoves(battle.enemyName)
+    local moves = getMoveDetails(battle.enemyName)
     local move = moves[math.random(1,#moves)]
 
     local damage = calculateDamage(
@@ -861,6 +963,11 @@ local function useMove(moveIndex)
             battle.enemyAttackDownTurns = 3
             battle.log = battle.playerName.." used "..move.name..
                 "! The enemy's attacks were weakened for 3 turns."
+        elseif move.effect == "heal" then
+            local healAmount = math.max(10,math.floor(getStats(battle.playerName).maxHP*0.25))
+            battle.playerHP = math.min(getStats(battle.playerName).maxHP,battle.playerHP+healAmount)
+            setHP(battle.playerName,battle.playerHP)
+            battle.log = battle.playerName.." used "..move.name.." and recovered "..healAmount.." HP!"
         else
             battle.log = battle.playerName.." used "..move.name.."!"
         end
@@ -1004,7 +1111,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.6",
+                text="Version 0.5.7",
                 centered=true
             })
 
@@ -1156,12 +1263,60 @@ local function openMenu()
                 s:label({text="Special Defense: "..stats.specialDefense})
                 s:label({text="Speed: "..stats.speed})
                 s:label({text="MOVES"})
-                for i,move in ipairs(base.moves) do
+                for i,move in ipairs(getMoveDetails(mon)) do
                     s:label({
                         text=i..". "..move.name.." | "..move.category..
                             " | Power: "..move.power
                     })
                 end
+
+                s:button({
+                    text="Manage Moves",
+                    onClick=function()
+                        page="move_manage"
+                        s:rebuild()
+                    end
+                })
+
+            -- MOVE MANAGEMENT
+            elseif page == "move_manage" and selectedMon and knownSpecies(selectedMon) then
+                local mon = selectedMon
+                local equipped = getMoves(mon)
+                local learned = storage.learnedMoves[mon] or {}
+
+                s:label({text=mon.." - MOVE MANAGEMENT"})
+                s:label({text="Equipped moves (maximum 4)"})
+                for slot,moveName in ipairs(equipped) do
+                    s:label({text=slot..". "..moveName})
+                end
+
+                s:label({text="LEARNED MOVES"})
+                for _,moveName in ipairs(learned) do
+                    local isEquipped = false
+                    for _,equippedName in ipairs(equipped) do
+                        if equippedName == moveName then isEquipped = true end
+                    end
+                    local move = findMove(mon,moveName)
+                    if move then
+                        s:label({text=move.name.." | "..move.category.." | Power: "..move.power})
+                        if not isEquipped then
+                            for slot=1,#equipped do
+                                local replaceSlot = slot
+                                s:button({
+                                    text="Replace slot "..slot.." with "..moveName,
+                                    onClick=function()
+                                        if equipMove(mon,moveName,replaceSlot) then
+                                            chat.print(mon.." equipped "..moveName.."!")
+                                        end
+                                        s:rebuild()
+                                    end
+                                })
+                            end
+                        end
+                    end
+                end
+
+                s:label({text="New moves unlock as your mob levels up. You can swap them in here at any time."})
 
             -- STORAGE
             elseif page == "storage" then
@@ -1455,7 +1610,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.6 loaded!")
+chat.print("JavaMon 0.5.7 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
