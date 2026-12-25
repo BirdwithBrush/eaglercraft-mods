@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.6.0
+-- JAVAMON 0.6.1
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -248,7 +248,7 @@ for name,types in pairs(extraSpecies) do
         local s=statSeeds[types[1]] or statSeeds.Normal
         species[name]={types=types,hp=s[1],attack=s[2],defense=s[3],specialAttack=s[4],
             specialDefense=s[5],speed=s[6],moves=generatedMoves(name,types),
-            legendary=(name=="EnderDragon" or name=="Wither" or name=="Warden")}
+            }
     end
 end
 local evolutionOnly={
@@ -344,7 +344,6 @@ local function getLearnset(name)
 end
 
 -- Minecraft entity IDs mapped to JavaMon species.
-species.ElderGuardian.legendary=true
 
 local mobMap = {
     ["minecraft:zombie"]="Zombie",["minecraft:skeleton"]="Skeleton",
@@ -1369,7 +1368,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.6.0",
+                text="Version 0.6.1",
                 centered=true
             })
 
@@ -1598,21 +1597,44 @@ local function openMenu()
 
                 local discovered = 0
                 local total = 0
+                local dexItems = {}
+                local bossMobs = {
+                    EnderDragon=true,
+                    Wither=true,
+                    Warden=true
+                }
 
-                for name,data in pairs(species) do
+                -- Sort the entries so the JavaDex order stays consistent.
+                local names = {}
+                for name in pairs(species) do
+                    table.insert(names,name)
+                end
+                table.sort(names)
+
+                for _,name in ipairs(names) do
+                    local data = species[name]
                     total = total + 1
 
-                    if isOwned(name) then
-                        discovered = discovered + 1
+                    local owned = isOwned(name)
+                    if owned then discovered = discovered + 1 end
+
+                    local status = owned and "OWNED" or "UNDISCOVERED"
+                    if bossMobs[name] then
+                        status = "BOSS MOB - "..status
                     end
 
-                    local status = isOwned(name)
-                        and "OWNED" or "UNDISCOVERED"
-
-                    s:label({
-                        text=(name == "IronGolem" and "Iron Golem" or name).." - "..table.concat(data.types,"/").." - "..(data.legendary and ("LEGENDARY - "..status) or status)
+                    table.insert(dexItems,{
+                        title=(name == "IronGolem" and "Iron Golem" or name),
+                        subtitle=table.concat(data.types,"/").." - "..status
                     })
                 end
+
+                s:label({text="Scroll through the species list:"})
+                s:list({
+                    items=dexItems,
+                    height=190,
+                    itemHeight=24
+                })
 
                 s:label({
                     text="Owned species: "..discovered.."/"..total
@@ -1868,10 +1890,10 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.0 loaded!")
+chat.print("JavaMon 0.6.1 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
 chat.print("Wild encounters are aim-based.")
-chat.print("Boss-class JavaMon are marked LEGENDARY in the JavaDex.")
+chat.print("Ender Dragon, Wither and Warden are marked as Boss Mobs in the JavaDex.")
 chat.print("------------------------------")
