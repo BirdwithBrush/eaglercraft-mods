@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.7.3
+-- JAVAMON 0.7.4
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -690,13 +690,35 @@ local function averagePartyLevel()
     return math.max(1,math.floor(total/#storage.party))
 end
 
--- Wild mobs scale around the party's average level, with some variation.
-local function rollWildLevel()
-    local average = averagePartyLevel()
-    local minimum = math.max(1,average-3)
-    local maximum = math.min(50,average+3)
-    if maximum < minimum then maximum = minimum end
-    return math.random(minimum,maximum)
+-- Each species has its own wild level range. Wild levels never scale
+-- with the player's party; the same species uses the same range everywhere.
+local wildLevelRanges = {}
+local function assignWildRange(names,minimum,maximum)
+    for name in string.gmatch(names,"[^,]+") do
+        name = string.gsub(name,"^%s+","")
+        wildLevelRanges[name]= {minimum,maximum}
+    end
+end
+
+-- Common passive mobs and early-game encounters.
+assignWildRange("Pig,Cow,Sheep,Chicken,Cat,Donkey,Fox,Rabbit,Bat,Parrot,Ocelot",1,13)
+assignWildRange("Villager,WanderingTrader,TraderLlama,Allay,Axolotl,Tadpole,Cod,Salmon,TropicalFish,Squid,GlowSquid",3,15)
+assignWildRange("Horse,Mule,Llama,Goat,Wolf,PolarBear,Panda,Camel,Armadillo,Frog,Turtle,Dolphin,Bee,Sniffer,SnowGolem",5,18)
+
+-- Common Overworld hostile mobs.
+assignWildRange("Zombie,Skeleton,Creeper,Spider,CaveSpider,Husk,Drowned,Stray,Bogged,Parched,ZombieVillager,Slime,Silverfish,Endermite",5,20)
+assignWildRange("Witch,Pillager,Vindicator,Vex,Phantom,Shulker,Breeze,Creaking",12,27)
+assignWildRange("IronGolem,Guardian,ElderGuardian,Ravager",18,32)
+
+-- Nether and End encounters.
+assignWildRange("Piglin,ZombiePiglin,Hoglin,Strider,Blaze,MagmaSlime,Ghast,Zoglin,WitherSkeleton",15,32)
+assignWildRange("PiglinBrute,Enderman",20,38)
+assignWildRange("EnderDragon,Wither,Warden",40,50)
+
+-- Species not explicitly listed use a modest default range.
+local function rollWildLevel(speciesName)
+    local range = wildLevelRanges[speciesName] or {5,20}
+    return math.random(range[1],range[2])
 end
 
 -- -------------------------
@@ -950,6 +972,8 @@ local function hasJavaBall()
     return false
 end
 
+local startBattle
+
 local function captureTarget(target,fromBattle,onComplete)
     local function finishAttempt(success)
         if onComplete then onComplete(success) end
@@ -962,13 +986,11 @@ local function captureTarget(target,fromBattle,onComplete)
     end
 
     local name = target.species
-
     if not knownSpecies(name) then
         chat.print("This mob cannot be captured.")
         finishAttempt(false)
         return
     end
-
     if not hasJavaBall() then
         chat.print("You need a JavaBall!")
         finishAttempt(false)
@@ -976,49 +998,73 @@ local function captureTarget(target,fromBattle,onComplete)
     end
 
     if fromBattle then
-        if not battle or battle.over then
+        if not battle or battle.over or not battle.wildTarget then
             finishAttempt(false)
             return
         end
-
         if battle.enemyHP > battle.enemyMaxHP * 0.35 then
             chat.print("Weaken the wild mob before capturing it!")
             finishAttempt(false)
             return
         end
-    else
-        if not passiveMobs[target.type] then
-            chat.print("Hostile mobs must be weakened in battle!")
-            finishAttempt(false)
-            return
-        end
+    elseif not passiveMobs[target.type] then
+        chat.print("Hostile mobs must be weakened in battle!")
+        finishAttempt(false)
+        return
     end
 
-    removeWildMob(target,function(ok,output)
-        if not ok then
-            chat.print("Capture failed: "..tostring(output))
+    local captureLevel = fromBattle and battle.enemyLevel or rollWildLevel(name)
+    local healthRatio = 1
+    if fromBattle then
+        healthRatio = battle.enemyHP / math.max(1,battle.enemyMaxHP)
+    elseif target.health and target.maxHealth and target.maxHealth > 0 then
+        healthRatio = target.health / target.maxHealth
+    end
+
+    -- Weakened and lower-level mobs are easier to catch, but never guaranteed.
+    local chance = 0.30 + ((1-math.max(0,math.min(1,healthRatio))) * 0.65)
+        - (captureLevel * 0.004)
+    chance = math.max(0.10,math.min(0.90,chance))
+    local caught = math.random() < chance
+
+    -- Every actual throw consumes one JavaBall, whether it catches the mob or not.
+    commands.run("clear @s javamon:javaball 1",function(ballOK,ballOutput)
+        if not ballOK then
+            chat.print("Could not use JavaBall: "..tostring(ballOutput))
             finishAttempt(false)
             return
         end
 
-        -- Consume one ball only after the mob-removal command succeeds.
-        commands.run("clear @s javamon:javaball 1",function(ballOK,ballOutput)
-            if not ballOK then
-                chat.print("Could not consume JavaBall: "..tostring(ballOutput))
+        if not caught then
+            chat.print(name.." broke free of the JavaBall!")
+            if not fromBattle then
+                startBattle(name,target)
+                if battle then
+                    battle.log = name.." broke free! A battle has started."
+                    page = "battle"
+                end
+            else
+                battle.log = name.." broke free of the JavaBall!"
+                battle.turn = battle.turn + 1
+            end
+            finishAttempt(false)
+            return
+        end
+
+        removeWildMob(target,function(ok,output)
+            if not ok then
+                chat.print("Capture failed: "..tostring(output))
                 finishAttempt(false)
                 return
             end
 
-            local capturedLevel = fromBattle and battle.enemyLevel or rollWildLevel()
-            addJavaMon(name,capturedLevel)
-
+            addJavaMon(name,captureLevel)
             if fromBattle and battle and not battle.over then
                 battle.over = true
                 battle.log = "You captured "..name.."!"
                 battle.captured = true
                 battle.wildTarget = nil
             end
-
             save()
             finishAttempt(true)
         end)
@@ -1112,7 +1158,7 @@ local function hasOtherUsableMember(current)
     return false
 end
 
-local function startBattle(enemyName,wildTarget)
+startBattle = function(enemyName,wildTarget)
     enemyName = enemyName or "Skeleton"
 
     if not knownSpecies(enemyName) then
@@ -1127,7 +1173,7 @@ local function startBattle(enemyName,wildTarget)
         return
     end
 
-    local enemyLevel = wildTarget and rollWildLevel() or getLevel(enemyName)
+    local enemyLevel = wildTarget and rollWildLevel(enemyName) or getLevel(enemyName)
     local enemyMaxHP = getStats(enemyName,enemyLevel).maxHP
     local enemyHP = enemyMaxHP
 
@@ -2107,7 +2153,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.7.3 loaded!")
+chat.print("JavaMon 0.7.4 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
