@@ -1,3 +1,9 @@
+## 0.5.3
+- Added variable wild mob levels based on the party's average level (±3, clamped to levels 1–50).
+- Wild battle HP, stats, speed and damage use the rolled encounter level.
+- Newly captured mobs inherit their encounter level when first added.
+- Updated player-facing terminology to refer to collected creatures as mobs.
+
 ## 0.5.2
 - Added a Party-screen button to inspect each JavaMon's details.
 - Stats screen displays type, level, current/max HP, XP progress, Attack, Defense, Special Attack, Special Defense, Speed, and all four moves with category and power.
