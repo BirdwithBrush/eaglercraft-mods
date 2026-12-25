@@ -1,3 +1,7 @@
+## 0.7.6
+- Made the Move Manager's learned-move list scrollable using the same selectable list widget as the JavaDex.
+- Move replacement now works by selecting a learned move and then choosing an equipped slot.
+
 ## 0.7.5
 - Added editing commands for species level, XP, HP, wild level ranges, and active battle levels; /javamonadd accepts an optional level.
 - Added /javamonhelp.
