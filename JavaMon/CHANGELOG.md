@@ -1,3 +1,6 @@
+## 0.5.6
+- Replaced the exponential XP curve with a stepped linear curve: level 1 requires 20 XP; the requirement rises by 10 XP per level, and that per-level increase grows by 5 XP every five levels.
+
 ## 0.5.5
 - Changed the level-up XP curve to 20 × 1.5^(level−1): level 1 requires 20 XP, and each following level requires 1.5 times the previous level's amount.
 
