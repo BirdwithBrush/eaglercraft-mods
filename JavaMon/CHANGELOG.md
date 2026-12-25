@@ -1,3 +1,6 @@
+## 0.6.6
+- Prevented captured mobs from dropping their normal loot or XP by assigning an empty death loot table before removal.
+
 ## 0.6.5
 - Applied a monochrome black, charcoal and silver visual theme to menu labels and JavaDex entries.
 - Restyled the party HUD with a dark panel, grey borders, silver text and neutral health indicators.
