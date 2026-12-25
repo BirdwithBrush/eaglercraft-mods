@@ -1,8 +1,9 @@
-# JavaMon 0.8.1
+# JavaMon 0.8.2
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
+- Version 0.8.2: Ender Dragons now receive a much wider removal search after battle victories; Boss Mob capture chances are reduced but have a guaranteed 5% minimum.
 - Version 0.8.1: strengthened defeated-mob cleanup, widened target matching, and temporarily disables mob loot around the removal command before restoring the world's original gamerule.
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
 - Fixed Move Manager selection to use the Eaglercraft list callback's actual data argument; selected moves now register before replacement.
