@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.6
+-- JAVAMON 0.8.8
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -572,6 +572,122 @@ for id in pairs(mobMap) do if not passiveMobs[id] then hostileMobs[id]=true end 
 local function knownSpecies(name)
     return species[name] ~= nil
 end
+-- -------------------------
+-- SUMMONED MOUNTS
+-- -------------------------
+
+local MOUNT_TAG = "javamon_active_mount"
+local activeMountName = nil
+local mountBusy = false
+
+local function ownedSpecies(name)
+    for _,list in ipairs({storage.party,storage.box}) do
+        for _,owned in ipairs(list) do
+            if owned==name then return true end
+        end
+    end
+    return false
+end
+
+local function entityIdForSpecies(name)
+    if name=="Charged Creeper" then return "minecraft:creeper" end
+    if name=="Giant Slime" then return "minecraft:slime" end
+    if name=="Giant Magma Slime" then return "minecraft:magma_cube" end
+    for entityId,speciesName in pairs(mobMap) do
+        if speciesName==name then return entityId end
+    end
+    return nil
+end
+
+local function mountExtraData(name)
+    if name=="Charged Creeper" then return "powered:1b," end
+    if name=="Giant Slime" or name=="Giant Magma Slime" then return "Size:4," end
+    return ""
+end
+
+local function dismissMount(silent)
+    commands.run("ride @s dismount",function()
+        commands.run("kill @e[tag="..MOUNT_TAG.."]",function(ok,output)
+            activeMountName=nil
+            mountBusy=false
+            if not silent then
+                if ok then chat.print("Your summoned mob has been dismissed.")
+                else chat.print("JavaMon: could not dismiss the mount: "..tostring(output)) end
+            end
+        end)
+    end)
+end
+
+local function summonMount(name)
+    if not world.exists() then return end
+    if battle and not battle.over then
+        chat.print("You cannot summon a mount during a battle.")
+        return
+    end
+    if not knownSpecies(name) or not ownedSpecies(name) then
+        chat.print("You can only summon a mob you've caught and own.")
+        return
+    end
+    local entityId=entityIdForSpecies(name)
+    if not entityId then
+        chat.print(name.." does not have a rideable Minecraft entity model.")
+        return
+    end
+    if mountBusy then return end
+    mountBusy=true
+
+    local nbt="{Tags:{}}" -- replaced below with the required entity tag list
+    nbt="{Tags:[\\""..MOUNT_TAG.."\\"],NoAI:1b,PersistenceRequired:1b,"..mountExtraData(name).."}"
+    commands.run("kill @e[tag="..MOUNT_TAG.."]",function()
+        commands.run("execute at @s run summon "..entityId.." ~ ~ ~ "..nbt,function(spawned,spawnOutput)
+            if not spawned then
+                mountBusy=false
+                chat.print("JavaMon: could not summon "..name..": "..tostring(spawnOutput))
+                return
+            end
+            commands.run("ride @s mount @e[tag="..MOUNT_TAG..",limit=1,sort=nearest]",function(ridden,rideOutput)
+                mountBusy=false
+                if ridden then
+                    activeMountName=name
+                    chat.print("Riding "..name..". W/S move, A/D steer, Shift dismounts.")
+                else
+                    commands.run("kill @e[tag="..MOUNT_TAG.."]")
+                    chat.print("JavaMon: could not mount "..name..": "..tostring(rideOutput))
+                end
+            end)
+        end)
+    end)
+end
+
+-- WASD control is implemented by moving the tagged mount itself. This works
+-- for hostile mobs too because summoned mounts have NoAI enabled.
+timer.every(0.05,function()
+    if not activeMountName or not world.exists() or game.isPaused() then return end
+    if keys.isDown("left.shift") or keys.isDown("right.shift") then
+        dismissMount(true)
+        chat.print("Dismounted "..activeMountName..".")
+        return
+    end
+
+    local turning=false
+    if keys.isDown("a") then
+        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~-7 ~")
+        turning=true
+    end
+    if keys.isDown("d") then
+        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~7 ~")
+        turning=true
+    end
+
+    local forward=keys.isDown("w")
+    local backward=keys.isDown("s")
+    if forward and not backward then
+        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^ ^0.22")
+    elseif backward and not forward then
+        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^ ^-0.16")
+    end
+end)
+
 
 local function getLevel(name)
     return storage.levels[name] or 5
@@ -1886,7 +2002,7 @@ local function openMenu()
             })
 
             styledLabel({
-                text="VERSION 0.8.1  /  MOB COLLECTION",
+                text="VERSION 0.8.8  /  MOB COLLECTION",
                 centered=true
             })
 
@@ -1977,6 +2093,13 @@ local function openMenu()
                             selectedMon=mon
                             page="mon_stats"
                             s:rebuild()
+                        end
+                    })
+
+                    s:button({
+                        text="Summon & Ride "..mon,
+                        onClick=function()
+                            summonMount(mon)
                         end
                     })
 
@@ -2155,9 +2278,14 @@ local function openMenu()
                 end
 
                 for _,name in ipairs(storage.box) do
+                    local storedName=name
                     styledLabel({
-                        text=(name == "IronGolem" and "Iron Golem" or name).." Lv."..getLevel(name)..
-                            " HP "..getHP(name).."/"..getMaxHP(name)
+                        text=(storedName == "IronGolem" and "Iron Golem" or storedName).." Lv."..getLevel(storedName)..
+                            " HP "..getHP(storedName).."/"..getMaxHP(storedName)
+                    })
+                    s:button({
+                        text="Summon & Ride "..storedName,
+                        onClick=function() summonMount(storedName) end
                     })
                 end
 
@@ -2608,6 +2736,23 @@ commands.register("javamonadd",function(args)
     addJavaMon(name,startingLevel)
 end,"Add a mob to your collection")
 
+commands.register("javamonride",function(args)
+    local name=args[1]
+    if not name then
+        chat.print("Usage: /javamonride <species>")
+        return
+    end
+    summonMount(name)
+end,"Summon and ride an owned mob")
+
+commands.register("javamondismount",function()
+    if not activeMountName and not mountBusy then
+        chat.print("You are not riding a JavaMon mount.")
+        return
+    end
+    dismissMount(false)
+end,"Dismiss your summoned mount")
+
 commands.register("javamonheal",function()
     healParty()
 end,"Heal your party")
@@ -2678,7 +2823,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.7 loaded!")
+chat.print("JavaMon 0.8.8 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
