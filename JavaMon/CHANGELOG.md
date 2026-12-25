@@ -1,3 +1,8 @@
+## 0.8.3
+- Reworked hostile encounters to trigger automatically when a hostile mob can see the player within 10 blocks, without requiring the player to aim at it.
+- Hostile mobs have their vanilla AI disabled before the turn-based battle starts, preventing movement and normal attacks during the battle.
+- If the player loses the battle, the mob's AI is restored.
+
 ## 0.8.2
 - Fixed defeated Ender Dragons remaining in the world by searching a much wider area and falling back to the last known position if the dragon moves outside the entity-query radius.
 - Added a 5% minimum capture chance for Boss Mobs (Ender Dragon, Wither and Warden); their normal calculated capture chance is halved to keep them harder to catch.
