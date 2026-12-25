@@ -1,4 +1,4 @@
-# JavaMon 0.6.4
+# JavaMon 0.6.5
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
