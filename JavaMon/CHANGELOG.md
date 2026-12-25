@@ -1,3 +1,7 @@
+## 0.8.5
+- Applies Resistance V (amplifier 4) and Slowness X (amplifier 9) to both the player and the wild mob when a battle starts.
+- Clears both effects from the player and the wild mob when the battle ends, including capture and full-party faint outcomes.
+
 ## 0.8.4
 - Grants the player Resistance V (effect amplifier 4) when a battle starts.
 - Clears the battle Resistance effect when the battle ends through victory, capture or a full-party faint.
