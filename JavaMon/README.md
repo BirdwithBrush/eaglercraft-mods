@@ -1,4 +1,4 @@
-# JavaMon 0.5.0
+# JavaMon 0.5.1
 
 Creature collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -17,6 +17,7 @@ Creature collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua
 ## Controls
 
 - Press **P** to open the JavaMon menu.
+- Hold a JavaBall in your main hand or offhand and press **O** to throw it at the mob you're looking at.
 - Use **/javamon** to open the menu.
 - Use **/javamonbattle Skelshot** for a battle demo.
 - Craft JavaBalls to capture eligible mobs.
