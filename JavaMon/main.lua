@@ -1,0 +1,1216 @@
+-- =========================================================
+-- JAVAMON 0.4.1
+-- Eaglercraft 26.3 / Zeus Lua Mod
+-- =========================================================
+
+-- -------------------------
+-- STORAGE
+-- -------------------------
+
+storage.party = storage.party or {"Zombit"}
+storage.box = storage.box or {}
+storage.levels = storage.levels or {}
+storage.xp = storage.xp or {}
+storage.hp = storage.hp or {}
+storage.encounters = storage.encounters ~= false
+
+local MAX_PARTY = 3
+local page = "home"
+local battle = nil
+local encounterTimer = 0
+local encounterMessage = ""
+local lastEncounterUUID = nil
+
+local function save()
+    mod.save()
+end
+
+-- -------------------------
+-- SPECIES DATABASE
+-- -------------------------
+
+local species = {
+    Zombit = {
+        type="Undead", hp=55, attack=65, defense=60,
+        specialAttack=35, specialDefense=45, speed=35,
+        moves={
+            {name="Rotten Claw",power=18,category="physical"},
+            {name="Grave Slam",power=25,category="physical"},
+            {name="Toxic Breath",power=20,category="special"},
+            {name="Dark Pulse",power=28,category="special"}
+        }
+    },
+
+    Skelshot = {
+        type="Undead", hp=45, attack=55, defense=40,
+        specialAttack=65, specialDefense=50, speed=65,
+        moves={
+            {name="Bone Shot",power=20,category="physical"},
+            {name="Bone Barrage",power=27,category="physical"},
+            {name="Shadow Bolt",power=25,category="special"},
+            {name="Soul Arrow",power=32,category="special"}
+        }
+    },
+
+    Creevolt = {
+        type="Explosive", hp=50, attack=70, defense=45,
+        specialAttack=75, specialDefense=45, speed=55,
+        moves={
+            {name="Body Slam",power=20,category="physical"},
+            {name="Spark Bite",power=25,category="physical"},
+            {name="Static Burst",power=28,category="special"},
+            {name="Explosion",power=38,category="special"}
+        }
+    },
+
+    Cow = {
+        type="Neutral", hp=75, attack=40, defense=65,
+        specialAttack=25, specialDefense=55, speed=30,
+        moves={
+            {name="Headbutt",power=20,category="physical"},
+            {name="Stomp",power=24,category="physical"},
+            {name="Milk Spray",power=15,category="special"},
+            {name="Heavy Charge",power=30,category="physical"}
+        }
+    },
+
+    Pig = {
+        type="Neutral", hp=65, attack=55, defense=50,
+        specialAttack=25, specialDefense=40, speed=45,
+        moves={
+            {name="Tackle",power=18,category="physical"},
+            {name="Tusks",power=25,category="physical"},
+            {name="Mud Shot",power=20,category="special"},
+            {name="Wild Charge",power=30,category="physical"}
+        }
+    },
+
+    Sheep = {
+        type="Nature", hp=60, attack=40, defense=55,
+        specialAttack=35, specialDefense=60, speed=35,
+        moves={
+            {name="Headbutt",power=18,category="physical"},
+            {name="Woolly Slam",power=23,category="physical"},
+            {name="Leaf Puff",power=20,category="special"},
+            {name="Nature Burst",power=28,category="special"}
+        }
+    },
+
+    Chicken = {
+        type="Neutral", hp=40, attack=35, defense=35,
+        specialAttack=30, specialDefense=40, speed=70,
+        moves={
+            {name="Peck",power=18,category="physical"},
+            {name="Wing Flap",power=20,category="physical"},
+            {name="Feather Shot",power=23,category="special"},
+            {name="Quick Peck",power=27,category="physical"}
+        }
+    },
+
+    Spider = {
+        type="Venom", hp=55, attack=65, defense=45,
+        specialAttack=55, specialDefense=45, speed=75,
+        moves={
+            {name="Bite",power=20,category="physical"},
+            {name="Web Strike",power=23,category="physical"},
+            {name="Venom Spit",power=28,category="special"},
+            {name="Poison Fang",power=32,category="physical"}
+        }
+    }
+}
+
+-- Minecraft entity IDs mapped to JavaMon species.
+local mobMap = {
+    ["minecraft:zombie"]="Zombit",
+    ["minecraft:skeleton"]="Skelshot",
+    ["minecraft:creeper"]="Creevolt",
+    ["minecraft:cow"]="Cow",
+    ["minecraft:pig"]="Pig",
+    ["minecraft:sheep"]="Sheep",
+    ["minecraft:chicken"]="Chicken",
+    ["minecraft:spider"]="Spider"
+}
+
+local passiveMobs = {
+    ["minecraft:cow"]=true,
+    ["minecraft:pig"]=true,
+    ["minecraft:sheep"]=true,
+    ["minecraft:chicken"]=true
+}
+
+local hostileMobs = {
+    ["minecraft:zombie"]=true,
+    ["minecraft:skeleton"]=true,
+    ["minecraft:creeper"]=true,
+    ["minecraft:spider"]=true
+}
+
+-- -------------------------
+-- BASIC FUNCTIONS
+-- -------------------------
+
+local function knownSpecies(name)
+    return species[name] ~= nil
+end
+
+local function getLevel(name)
+    return storage.levels[name] or 5
+end
+
+local function getXP(name)
+    return storage.xp[name] or 0
+end
+
+local function getStats(name)
+    local base = species[name] or species.Zombit
+    local level = getLevel(name)
+
+    return {
+        maxHP=base.hp + level * 5,
+        attack=base.attack + level * 2,
+        defense=base.defense + level * 2,
+        specialAttack=base.specialAttack + level * 2,
+        specialDefense=base.specialDefense + level * 2,
+        speed=base.speed + level
+    }
+end
+
+local function getMoves(name)
+    return (species[name] or species.Zombit).moves
+end
+
+local function getType(name)
+    return (species[name] or species.Zombit).type
+end
+
+local function getMaxHP(name)
+    return getStats(name).maxHP
+end
+
+local function getHP(name)
+    if storage.hp[name] == nil then
+        storage.hp[name] = getMaxHP(name)
+    end
+
+    return math.min(storage.hp[name],getMaxHP(name))
+end
+
+local function setHP(name,amount)
+    storage.hp[name] = math.max(
+        0,
+        math.min(amount,getMaxHP(name))
+    )
+    save()
+end
+
+local function isInParty(name)
+    for _,mon in ipairs(storage.party) do
+        if mon == name then return true end
+    end
+    return false
+end
+
+local function isOwned(name)
+    if isInParty(name) then return true end
+
+    for _,mon in ipairs(storage.box) do
+        if mon == name then return true end
+    end
+
+    return false
+end
+
+local function addJavaMon(name)
+    if not knownSpecies(name) then
+        chat.print("Unknown JavaMon: "..tostring(name))
+        return
+    end
+
+    if #storage.party < MAX_PARTY then
+        table.insert(storage.party,name)
+        chat.print(name.." joined your party!")
+    else
+        table.insert(storage.box,name)
+        chat.print(name.." was sent to Storage!")
+    end
+
+    if storage.levels[name] == nil then
+        storage.levels[name] = 5
+        storage.xp[name] = 0
+        storage.hp[name] = getMaxHP(name)
+    end
+
+    save()
+end
+
+-- -------------------------
+-- TYPE EFFECTIVENESS
+-- -------------------------
+
+local typeChart = {
+    Fire={Nature=1.5,Water=0.5},
+    Water={Fire=1.5,Nature=0.5},
+    Nature={Water=1.5,Fire=0.5},
+    Explosive={Neutral=1.5},
+    Undead={Neutral=1.2},
+    Venom={Nature=1.5}
+}
+
+local function effectiveness(attacker,defender)
+    local a = getType(attacker)
+    local d = getType(defender)
+
+    return (typeChart[a] and typeChart[a][d]) or 1
+end
+
+local function calculateDamage(attacker,defender,move)
+    local a = getStats(attacker)
+    local d = getStats(defender)
+
+    local offense
+    local defense
+
+    if move.category == "special" then
+        offense = a.specialAttack
+        defense = d.specialDefense
+    else
+        offense = a.attack
+        defense = d.defense
+    end
+
+    local damage = move.power *
+        (offense/math.max(1,defense))
+
+    damage = damage * effectiveness(attacker,defender)
+    damage = damage + math.random(0,3)
+
+    return math.max(1,math.floor(damage))
+end
+
+-- -------------------------
+-- EXPERIENCE
+-- -------------------------
+
+local function gainXP(name,amount)
+    storage.xp[name] = getXP(name) + amount
+
+    local level = getLevel(name)
+    local leveled = false
+
+    while storage.xp[name] >= level * 20 do
+        storage.xp[name] = storage.xp[name] - level * 20
+        level = level + 1
+        storage.levels[name] = level
+        leveled = true
+
+        chat.print(name.." reached level "..level.."!")
+    end
+
+    if leveled then
+        storage.hp[name] = getMaxHP(name)
+        chat.print(name.." recovered its HP!")
+    end
+
+    save()
+end
+
+-- -------------------------
+-- MOB TARGET HELPERS
+-- -------------------------
+
+local function validMobType(id)
+    return mobMap[id] ~= nil
+end
+
+local function targetFromEntity(entity)
+    if not entity or not validMobType(entity.type) then
+        return nil
+    end
+
+    return {
+        type=entity.type,
+        x=entity.x,
+        y=entity.y,
+        z=entity.z,
+        health=entity.health,
+        maxHealth=entity.maxHealth,
+        uuid=entity.uuid,
+        species=mobMap[entity.type]
+    }
+end
+
+local function targetFromLookingAt()
+    if not player.exists() then return nil end
+
+    local looking = player.lookingAt()
+
+    if not looking or looking.type ~= "entity" then
+        return nil
+    end
+
+    local target = {
+        type=looking.entity,
+        x=looking.x,
+        y=looking.y,
+        z=looking.z,
+        health=looking.health,
+        maxHealth=looking.maxHealth,
+        uuid=looking.uuid
+    }
+
+    if not validMobType(target.type) then
+        return nil
+    end
+
+    target.species = mobMap[target.type]
+    return target
+end
+
+local function removeWildMob(target,callback)
+    if not target or not target.type then
+        if callback then callback(false,"Invalid target") end
+        return
+    end
+
+    local currentTarget = target
+
+    -- Wild mobs can move during a battle, so refresh their coordinates
+    -- by UUID before trying to remove them.
+    if target.uuid then
+        local entities = world.entities(64)
+        local found = nil
+
+        if entities then
+            for _,entity in ipairs(entities) do
+                if entity.uuid == target.uuid and entity.type == target.type then
+                    found = entity
+                    break
+                end
+            end
+        end
+
+        if not found then
+            if callback then callback(false,"The targeted mob could not be found nearby") end
+            return
+        end
+
+        currentTarget = {
+            type=found.type,
+            x=found.x,
+            y=found.y,
+            z=found.z,
+            uuid=found.uuid
+        }
+    end
+
+    if not currentTarget.x or not currentTarget.y or not currentTarget.z then
+        if callback then callback(false,"Target coordinates unavailable") end
+        return
+    end
+
+    local command = string.format(
+        "execute positioned %.3f %.3f %.3f run kill @e[type=%s,distance=..1,limit=1,sort=nearest]",
+        currentTarget.x,
+        currentTarget.y,
+        currentTarget.z,
+        currentTarget.type
+    )
+
+    commands.run(command,function(ok,output)
+        if callback then callback(ok,output) end
+    end)
+end
+
+-- -------------------------
+-- CAPTURE SYSTEM
+-- -------------------------
+
+local function hasJavaBall()
+    local inventory = player.inventory()
+
+    for _,item in ipairs(inventory) do
+        if item.id == "javamon:javaball" and item.count > 0 then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function captureTarget(target,fromBattle)
+    if not target then
+        chat.print("No valid JavaMon target found!")
+        return
+    end
+
+    local name = target.species
+
+    if not knownSpecies(name) then
+        chat.print("This mob cannot be captured.")
+        return
+    end
+
+    if not hasJavaBall() then
+        chat.print("You need a JavaBall!")
+        return
+    end
+
+    if fromBattle then
+        if not battle or battle.over then return end
+
+        if battle.enemyHP > battle.enemyMaxHP * 0.35 then
+            chat.print("Weaken the wild JavaMon before capturing it!")
+            return
+        end
+    else
+        if not passiveMobs[target.type] then
+            chat.print("Hostile JavaMon must be weakened in battle!")
+            return
+        end
+    end
+
+    removeWildMob(target,function(ok,output)
+        if not ok then
+            chat.print("Capture failed: "..tostring(output))
+            return
+        end
+
+        -- Consume one ball only after the mob-removal command succeeds.
+        commands.run("clear @s javamon:javaball 1",function(ballOK,ballOutput)
+            if not ballOK then
+                chat.print("Could not consume JavaBall: "..tostring(ballOutput))
+                return
+            end
+
+            addJavaMon(name)
+
+            if fromBattle then
+                battle.over = true
+                battle.log = "You captured "..name.."!"
+                battle.captured = true
+                battle.wildTarget = nil
+            end
+
+            save()
+        end)
+    end)
+end
+
+-- -------------------------
+-- JAVABALL ITEM
+-- -------------------------
+
+items.register("javaball",{
+    name="JavaBall",
+    texture="minecraft:item/snowball",
+    stack=16,
+    rarity="uncommon",
+    cooldown=0.5,
+    tooltip="Capture weakened or passive JavaMon",
+
+    onUse=function(e)
+        if not world.exists() then return end
+
+        if battle and not battle.over then
+            if battle.wildTarget then
+                captureTarget(battle.wildTarget,true)
+            else
+                chat.print("This battle has no capturable wild target.")
+            end
+            return
+        end
+
+        local target = targetFromLookingAt()
+
+        if not target then
+            chat.print("Look directly at a mob to capture it!")
+            return
+        end
+
+        captureTarget(target,false)
+    end
+})
+
+-- -------------------------
+-- CRAFTING RECIPE
+-- -------------------------
+
+recipes.shaped({
+    pattern={
+        "IRI",
+        "RGR",
+        "IRI"
+    },
+    key={
+        I="minecraft:iron_ingot",
+        R="minecraft:redstone",
+        G="minecraft:gold_ingot"
+    },
+    result="javamon:javaball",
+    count=2
+})
+
+-- -------------------------
+-- BATTLE SYSTEM
+-- -------------------------
+
+local function firstUsablePartyMember()
+    for _,name in ipairs(storage.party) do
+        if getHP(name) > 0 then
+            return name
+        end
+    end
+
+    return nil
+end
+
+local function hasOtherUsableMember(current)
+    for _,name in ipairs(storage.party) do
+        if name ~= current and getHP(name) > 0 then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function startBattle(enemyName,wildTarget)
+    enemyName = enemyName or "Skelshot"
+
+    if not knownSpecies(enemyName) then
+        chat.print("Unknown opponent!")
+        return
+    end
+
+    local playerName = firstUsablePartyMember()
+
+    if not playerName then
+        chat.print("You have no usable JavaMon!")
+        return
+    end
+
+    local enemyMaxHP = getMaxHP(enemyName)
+    local enemyHP = enemyMaxHP
+
+    if wildTarget and wildTarget.health and wildTarget.maxHealth
+        and wildTarget.maxHealth > 0 then
+
+        local ratio = wildTarget.health / wildTarget.maxHealth
+        enemyHP = math.max(1,math.floor(enemyMaxHP * ratio))
+    end
+
+    battle = {
+        playerName=playerName,
+        enemyName=enemyName,
+        playerHP=getHP(playerName),
+        enemyHP=enemyHP,
+        enemyMaxHP=enemyMaxHP,
+        wildTarget=wildTarget,
+        over=false,
+        needsSwitch=false,
+        turn=1,
+        log="A wild "..enemyName.." appeared!"
+    }
+
+    page = "battle"
+end
+
+local function finishBattle()
+    if not battle then return end
+
+    battle.over = true
+    battle.needsSwitch = false
+
+    gainXP(battle.playerName,20)
+
+    battle.log = "Victory! "..battle.enemyName..
+        " was defeated. You gained 20 XP!"
+
+    if battle.wildTarget then
+        removeWildMob(battle.wildTarget)
+        battle.wildTarget = nil
+    end
+end
+
+local function checkFaint()
+    if not battle then return end
+
+    if battle.playerHP <= 0 then
+        battle.needsSwitch = true
+
+        if not hasOtherUsableMember(battle.playerName) then
+            battle.over = true
+            battle.needsSwitch = false
+            battle.log = "All your JavaMon have fainted!"
+        else
+            battle.log = battle.playerName..
+                " fainted! Choose another JavaMon."
+        end
+    end
+end
+
+local function enemyAttack()
+    if not battle or battle.over then return end
+    if battle.enemyHP <= 0 then return end
+    if battle.playerHP <= 0 then return end
+
+    local moves = getMoves(battle.enemyName)
+    local move = moves[math.random(1,#moves)]
+
+    local damage = calculateDamage(
+        battle.enemyName,
+        battle.playerName,
+        move
+    )
+
+    battle.playerHP = math.max(0,battle.playerHP-damage)
+
+    setHP(battle.playerName,battle.playerHP)
+
+    battle.log = battle.enemyName.." used "..move.name..
+        "! "..damage.." damage!"
+
+    battle.turn = battle.turn + 1
+
+    checkFaint()
+end
+
+local function useMove(moveIndex)
+    if not battle or battle.over then return end
+    if battle.needsSwitch then return end
+    if battle.playerHP <= 0 or battle.enemyHP <= 0 then return end
+
+    local moves = getMoves(battle.playerName)
+    local move = moves[moveIndex]
+
+    if not move then return end
+
+    local playerSpeed = getStats(battle.playerName).speed
+    local enemySpeed = getStats(battle.enemyName).speed
+
+    if enemySpeed > playerSpeed then
+        enemyAttack()
+
+        if battle.playerHP <= 0 or battle.over then
+            return
+        end
+    end
+
+    local damage = calculateDamage(
+        battle.playerName,        battle.enemyName,
+        move
+    )
+
+    battle.enemyHP = math.max(0,battle.enemyHP-damage)
+
+    local effectivenessValue = effectiveness(
+        battle.playerName,
+        battle.enemyName
+    )
+
+    local effectText = ""
+
+    if effectivenessValue > 1 then
+        effectText = " It's super effective!"
+    elseif effectivenessValue < 1 then
+        effectText = " It's not very effective."
+    end
+
+    battle.log = battle.playerName.." used "..move.name..
+        "! It dealt "..damage.." damage."..effectText
+
+    if battle.enemyHP <= 0 then
+        finishBattle()
+        return
+    end
+
+    if playerSpeed >= enemySpeed then
+        enemyAttack()
+    end
+
+    if battle.enemyHP <= 0 then
+        finishBattle()
+    end
+end
+
+local function switchJavaMon(name,forced)
+    if not battle or battle.over then return end
+    if not isInParty(name) then return end
+    if name == battle.playerName then return end
+
+    if getHP(name) <= 0 then
+        chat.print(name.." has fainted!")
+        return
+    end
+
+    battle.playerName = name
+    battle.playerHP = getHP(name)
+    battle.needsSwitch = false
+
+    battle.log = "You switched to "..name.."!"
+
+    -- Forced switches do not give the enemy a second attack.
+    if not forced then
+        enemyAttack()
+    end
+end
+
+-- -------------------------
+-- HEALING
+-- -------------------------
+
+local function healParty()
+    for _,name in ipairs(storage.party) do
+        setHP(name,getMaxHP(name))
+    end
+
+    chat.print("Your party has been healed!")
+end
+
+-- -------------------------
+-- AIM-BASED WILD ENCOUNTERS
+-- -------------------------
+
+on("tick",function()
+    if not storage.encounters then
+        lastEncounterUUID = nil
+        return
+    end
+
+    if not world.exists() then return end
+    if battle ~= nil then return end
+    if page == "battle" then return end
+
+    encounterTimer = encounterTimer + 1
+    if encounterTimer < 10 then return end
+    encounterTimer = 0
+
+    if not firstUsablePartyMember() then return end
+
+    -- Only use the mob currently under the player's crosshair.
+    local target = targetFromLookingAt()
+
+    if not target then
+        lastEncounterUUID = nil
+        return
+    end
+
+    -- Automatic encounters are for hostile JavaMon only.
+    if not hostileMobs[target.type] then
+        lastEncounterUUID = nil
+        return
+    end
+
+    -- Do not repeatedly start encounters with the same targeted mob.
+    if target.uuid and target.uuid == lastEncounterUUID then
+        return
+    end
+
+    lastEncounterUUID = target.uuid
+
+    startBattle(target.species,target)
+    chat.print("A wild "..target.species.." appeared!")
+end)
+
+-- -------------------------
+-- MENU
+-- -------------------------
+
+local function openMenu()
+    local screen
+
+    screen = ui.screen({
+        title="JavaMon",
+        background=true,
+        pause=true,
+
+        init=function(s)
+            s:label({
+                text="JAVAMON",
+                centered=true
+            })
+
+            s:label({
+                text="Version 0.4.1",
+                centered=true
+            })
+
+            -- HOME
+            if page == "home" then
+                s:label({
+                    text="Welcome to JavaMon!",
+                    centered=true
+                })
+
+                s:button({
+                    text="Party",
+                    onClick=function()
+                        page="party"
+                        s:rebuild()
+                    end
+                })
+
+                s:button({
+                    text="Storage",
+                    onClick=function()
+                        page="storage"
+                        s:rebuild()
+                    end
+                })
+
+                s:button({
+                    text="JavaDex",
+                    onClick=function()
+                        page="dex"
+                        s:rebuild()
+                    end
+                })
+
+                s:button({
+                    text="Battle Demo",
+                    onClick=function()
+                        startBattle("Skelshot")
+                        s:rebuild()
+                    end
+                })
+
+                s:button({
+                    text="Heal Party",
+                    onClick=function()
+                        healParty()
+                        s:rebuild()
+                    end
+                })
+
+                s:button({
+                    text="Wild Encounters: "..(
+                        storage.encounters and "ON" or "OFF"
+                    ),
+                    onClick=function()
+                        storage.encounters = not storage.encounters
+                        save()
+                        s:rebuild()
+                    end
+                })
+
+                s:label({
+                    text="Craft JavaBalls using iron, gold and redstone."
+                })
+
+            -- PARTY
+            elseif page == "party" then
+                s:label({
+                    text="ACTIVE PARTY ("..#storage.party.."/3)"
+                })
+
+                if #storage.party == 0 then
+                    s:label({text="Your party is empty."})
+                end
+
+                for i,name in ipairs(storage.party) do
+                    local mon = name
+                    local index = i
+
+                    s:label({
+                        text=mon.." Lv."..getLevel(mon)..
+                            " HP "..getHP(mon).."/"..getMaxHP(mon)
+                    })
+
+                    s:button({
+                        text="Move "..mon.." to Storage",
+                        onClick=function()
+                            if #storage.party <= 1 then
+                                chat.print("Keep at least one JavaMon!")
+                                return
+                            end
+
+                            table.insert(storage.box,mon)
+                            table.remove(storage.party,index)
+
+                            save()
+                            s:rebuild()
+                        end
+                    })
+                end
+
+                s:label({text="ADD FROM STORAGE"})
+
+                for i,name in ipairs(storage.box) do
+                    local mon = name
+                    local index = i
+
+                    if #storage.party < MAX_PARTY then
+                        s:button({
+                            text="Add "..mon.." to Party",
+                            onClick=function()
+                                table.insert(storage.party,mon)
+                                table.remove(storage.box,index)
+
+                                save()
+                                s:rebuild()
+                            end
+                        })
+                    end
+                end
+
+            -- STORAGE
+            elseif page == "storage" then
+                s:label({text="JAVAMON STORAGE"})
+                s:label({text="Stored: "..#storage.box})
+
+                if #storage.box == 0 then
+                    s:label({text="Your storage is empty."})
+                end
+
+                for _,name in ipairs(storage.box) do
+                    s:label({
+                        text=name.." Lv."..getLevel(name)..
+                            " HP "..getHP(name).."/"..getMaxHP(name)
+                    })
+                end
+
+            -- JAVADEX
+            elseif page == "dex" then
+                s:label({text="JAV ADEX"})
+
+                local discovered = 0
+                local total = 0
+
+                for name,data in pairs(species) do
+                    total = total + 1
+
+                    if isOwned(name) then
+                        discovered = discovered + 1
+                    end
+
+                    local status = isOwned(name)
+                        and "OWNED" or "UNDISCOVERED"
+
+                    s:label({
+                        text=name.." - "..data.type.." - "..status
+                    })
+                end
+
+                s:label({
+                    text="Owned species: "..discovered.."/"..total
+                })
+
+            -- BATTLE
+            elseif page == "battle" and battle then
+                local playerStats = getStats(battle.playerName)
+
+                s:label({
+                    text="WILD "..battle.enemyName..
+                        " - LEVEL "..getLevel(battle.enemyName)
+                })
+
+                s:label({
+                    text="Enemy HP: "..battle.enemyHP..
+                        "/"..battle.enemyMaxHP
+                })
+
+                s:label({
+                    text="YOUR "..battle.playerName..
+                        " - LEVEL "..getLevel(battle.playerName)
+                })
+
+                s:label({
+                    text="HP: "..battle.playerHP..
+                        "/"..playerStats.maxHP
+                })
+
+                s:label({
+                    text="Type: "..getType(battle.playerName)..
+                        " | Speed: "..playerStats.speed
+                })
+
+                s:label({
+                    text="Attack: "..playerStats.attack..
+                        " | Defense: "..playerStats.defense
+                })
+
+                s:label({
+                    text="Special Attack: "..playerStats.specialAttack
+                })
+
+                s:label({
+                    text="Special Defense: "..playerStats.specialDefense
+                })
+
+                s:label({text=battle.log})
+
+                if battle.over then
+                    if battle.captured then
+                        s:label({text="CAPTURE SUCCESSFUL!"})
+                    elseif battle.playerHP <= 0 then
+                        s:label({text="YOUR PARTY FAINTED!"})
+                    else
+                        s:label({text="VICTORY!"})
+                    end
+
+                    s:button({
+                        text="Return to Menu",
+                        onClick=function()
+                            battle=nil
+                            page="home"
+                            s:rebuild()
+                        end
+                    })
+
+                elseif battle.needsSwitch then
+                    s:label({
+                        text="CHOOSE A REPLACEMENT JAVAMON"
+                    })
+
+                    for _,name in ipairs(storage.party) do
+                        local mon = name
+
+                        if mon ~= battle.playerName and getHP(mon) > 0 then
+                            s:button({
+                                text="Send out "..mon,
+                                onClick=function()
+                                    switchJavaMon(mon,true)
+                                    s:rebuild()
+                                end
+                            })
+                        end
+                    end
+
+                else
+                    s:label({text="CHOOSE A MOVE"})
+
+                    for i,move in ipairs(getMoves(battle.playerName)) do
+                        local index = i
+
+                        s:button({
+                            text=move.name.." - Power "..move.power,
+                            onClick=function()
+                                useMove(index)
+                                s:rebuild()
+                            end
+                        })
+                    end
+
+                    s:label({text="SWITCH JAVAMON"})
+
+                    for _,name in ipairs(storage.party) do
+                        local mon = name
+
+                        if mon ~= battle.playerName and getHP(mon) > 0 then
+                            s:button({
+                                text="Switch to "..mon,
+                                onClick=function()
+                                    switchJavaMon(mon,false)
+                                    s:rebuild()
+                                end
+                            })
+                        end
+                    end
+
+                    if battle.wildTarget then
+                        s:label({
+                            text="Use a JavaBall when the wild JavaMon is weakened."
+                        })
+                    end
+                end
+            end
+
+            if page ~= "home" then
+                s:button({
+                    text="Back",
+                    onClick=function()
+                        if page == "battle" then
+                            chat.print("You cannot leave an active battle!")
+                            return
+                        end
+
+                        page="home"
+                        s:rebuild()
+                    end
+                })
+            end
+
+            s:button({
+                text="Close",
+                onClick=function()
+                    s:close()
+                end
+            })
+        end
+    })
+
+    ui.open(screen)
+end
+
+-- -------------------------
+-- KEYBIND
+-- -------------------------
+
+keys.bind({
+    id="javamon_menu",
+    label="Open JavaMon Menu",
+    default="p",
+
+    onPress=function()
+        openMenu()
+    end
+})
+
+-- -------------------------
+-- COMMANDS
+-- -------------------------
+
+commands.register("javamon",function()
+    openMenu()
+end,"Open JavaMon menu")
+
+commands.register("javamonbattle",function(args)
+    local name = args[1] or "Skelshot"
+
+    startBattle(name)
+
+    if battle then openMenu() end
+end,"Start a JavaMon battle")
+
+commands.register("javamonadd",function(args)
+    local name = args[1]
+
+    if not name then
+        chat.print("Usage: /javamonadd Zombit")
+        return
+    end
+
+    addJavaMon(name)
+end,"Add a JavaMon to your collection")
+
+commands.register("javamonheal",function()
+    healParty()
+end,"Heal your party")
+
+commands.register("javamonencounters",function(args)
+    local setting = args[1]
+
+    if setting == "on" then
+        storage.encounters = true
+    elseif setting == "off" then
+        storage.encounters = false
+    else
+        chat.print("Usage: /javamonencounters on/off")
+        return
+    end
+
+    save()
+    chat.print("Wild encounters: "..tostring(storage.encounters))
+end,"Toggle wild encounters")
+
+-- -------------------------
+-- STARTUP
+-- -------------------------
+
+chat.print("------------------------------")
+chat.print("JavaMon 0.4.1 loaded!")
+chat.print("Press P to open JavaMon.")
+chat.print("Craft JavaBalls to capture mobs.")
+chat.print("Wild encounters are proximity-based.")
+chat.print("Use /javamonbattle Skelshot")
+chat.print("------------------------------")
