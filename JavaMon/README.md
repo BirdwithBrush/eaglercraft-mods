@@ -1,4 +1,4 @@
-# JavaMon 0.7.4
+# JavaMon 0.7.5
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -52,3 +52,13 @@ Keep the `models` folder alongside `main.lua` and `metadata.json` when packaging
 - The save model stores progression by species, so duplicates share progression.
 - Charged Creeper and giant slime forms are JavaMon-only evolution species without separate vanilla entity IDs.
 - New species receive generated signature moves based on their primary type.
+
+
+## Commands (0.7.5)
+- /javamonhelp lists commands.
+- /javamonadd <species> [level] adds a mob at an optional level.
+- /javamonsetlevel <species> <1-50>, /javamonsetxp <species> <xp>, and /javamonsethp <species> <hp> edit species progression.
+- /javamonwildrange <species> <min> <max> sets a persistent wild level range.
+- /javamonsetbattlelevel player|enemy <1-50> changes a level during battle.
+- Hostile encounters require a clear line of sight to the player within 16 blocks.
+- JavaBalls launch as snowball projectiles; the capture attempt resolves after estimated travel time.
