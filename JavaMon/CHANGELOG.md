@@ -1,3 +1,9 @@
+## 0.5.7
+- Expanded every species' learnset with two additional moves unlocked at levels 8 and 15.
+- Added learned-move storage and a four-slot equipped move limit.
+- Added a Move Management screen under each mob's Stats page, allowing learned moves to replace equipped moves at any time.
+- Added healing status moves and retained weakening status moves.
+
 ## 0.5.6
 - Replaced the exponential XP curve with a stepped linear curve: level 1 requires 20 XP; the requirement rises by 10 XP per level, and that per-level increase grows by 5 XP every five levels.
 
