@@ -1438,6 +1438,8 @@ local function finishBattle()
     end
 end
 
+local restoreBattleMob
+
 local function checkFaint()
     if not battle then return end
 
@@ -1703,7 +1705,7 @@ local function setWildMobAI(target,enabled,callback)
     end)
 end
 
-local function restoreBattleMob()
+restoreBattleMob = function()
     if battle and battle.wildTarget then
         local target=battle.wildTarget
         battle.wildTarget=nil
