@@ -1716,10 +1716,19 @@ local function openMenu()
                     items=moveItems,
                     height=math.max(72,math.min(150,math.floor((s.height or game.height())*0.22))),
                     itemHeight=math.max(18,math.min(22,math.floor((s.height or game.height())*0.035))),
-                    onSelect=function(index,item)
-                        local chosen = item or moveItems[index]
-                        if chosen and chosen.data then
-                            selectedMoveToEquip = chosen.data
+                    -- Eaglercraft passes the item's data field as the
+                    -- second callback argument, not the full item table.
+                    onSelect=function(index,data)
+                        local moveName = data
+                        if type(moveName) == "table" then
+                            moveName = moveName.data or moveName.title
+                        end
+                        if not moveName and moveItems[index] then
+                            moveName = moveItems[index].data
+                        end
+                        if moveName then
+                            selectedMoveToEquip = moveName
+                            chat.print("Selected move: "..moveName)
                             s:rebuild()
                         end
                     end
