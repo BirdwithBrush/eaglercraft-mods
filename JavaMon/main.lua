@@ -1162,9 +1162,9 @@ local function finishBattle()
     battle.over = true
     battle.needsSwitch = false
 
-    -- Wild mobs award XP equal to the XP threshold for their level.
+    -- Wild mobs award half the XP needed to advance from their level.
     -- Scripted/demo battles keep their original fixed 20 XP reward.
-    local xpReward = battle.wildTarget and xpForNextLevel(battle.enemyLevel) or 20
+    local xpReward = battle.wildTarget and math.floor(xpForNextLevel(battle.enemyLevel) / 2) or 20
     gainXP(battle.playerName,xpReward)
 
     battle.log = "Victory! "..battle.enemyName..
