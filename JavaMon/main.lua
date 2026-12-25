@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.8.4
+-- JAVAMON 0.8.5
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -50,18 +50,60 @@ local encounterTimer = 0
 local encounterMessage = ""
 local lastEncounterUUID = nil
 
--- Resistance V protects the player from ordinary damage while a battle is active.
--- Minecraft effect amplifiers are zero-based, so amplifier 4 is Resistance V.
-local function grantBattleResistance()
-    commands.run("effect give @s minecraft:resistance 999999 4 true",function(ok,output)
-        if not ok then chat.print("JavaMon: could not apply battle Resistance V: "..tostring(output)) end
-    end)
+-- Battle buffs use zero-based amplifiers: Resistance V = 4, Slowness X = 9.
+-- Long duration keeps both effects active until the battle explicitly ends.
+local function battleMobSelector(target)
+    if not target or not target.type or not target.x or not target.y or not target.z then
+        return nil
+    end
+    local radius = target.type=="minecraft:ender_dragon" and 128 or 4
+    return string.format(
+        "execute positioned %.3f %.3f %.3f run effect",
+        target.x,target.y,target.z
+    ),string.format(
+        "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
+        target.type,radius
+    )
 end
 
-local function clearBattleResistance()
-    commands.run("effect clear @s minecraft:resistance",function(ok,output)
-        if not ok then chat.print("JavaMon: could not clear battle Resistance: "..tostring(output)) end
+local function grantBattleEffects(wildTarget)
+    commands.run("effect give @s minecraft:resistance 999999 4 true",function(ok,output)
+        if not ok then chat.print("JavaMon: could not apply player Resistance V: "..tostring(output)) end
     end)
+    commands.run("effect give @s minecraft:slowness 999999 9 true",function(ok,output)
+        if not ok then chat.print("JavaMon: could not apply player Slowness X: "..tostring(output)) end
+    end)
+
+    if wildTarget then
+        local prefix,selector=battleMobSelector(wildTarget)
+        if prefix and selector then
+            commands.run(prefix.." give "..selector.." minecraft:resistance 999999 4 true",function(ok,output)
+                if not ok then chat.print("JavaMon: could not apply mob Resistance V: "..tostring(output)) end
+            end)
+            commands.run(prefix.." give "..selector.." minecraft:slowness 999999 9 true",function(ok,output)
+                if not ok then chat.print("JavaMon: could not apply mob Slowness X: "..tostring(output)) end
+            end)
+        else
+            chat.print("JavaMon: could not apply battle effects to the wild mob; target data unavailable.")
+        end
+    end
+end
+
+local function clearBattleEffects(wildTarget)
+    commands.run("effect clear @s minecraft:resistance",function(ok,output)
+        if not ok then chat.print("JavaMon: could not clear player Resistance: "..tostring(output)) end
+    end)
+    commands.run("effect clear @s minecraft:slowness",function(ok,output)
+        if not ok then chat.print("JavaMon: could not clear player Slowness: "..tostring(output)) end
+    end)
+
+    if wildTarget then
+        local prefix,selector=battleMobSelector(wildTarget)
+        if prefix and selector then
+            commands.run(prefix.." clear "..selector.." minecraft:resistance")
+            commands.run(prefix.." clear "..selector.." minecraft:slowness")
+        end
+    end
 end
 
 local function save()
@@ -1244,7 +1286,7 @@ local function captureTarget(target,fromBattle,onComplete,ballAlreadyConsumed)
         removeWildMob(target,function(ok,output)
             if not ok then chat.print('Capture failed: '..tostring(output)); finishAttempt(false); return end
             addJavaMon(name,captureLevel)
-            if fromBattle and battle and not battle.over then battle.over=true; clearBattleResistance(); battle.log='You captured '..name..'!'; battle.captured=true; battle.wildTarget=nil end
+            if fromBattle and battle and not battle.over then battle.over=true; clearBattleEffects(battle.wildTarget); battle.log='You captured '..name..'!'; battle.captured=true; battle.wildTarget=nil end
             save(); finishAttempt(true)
         end)
     end
@@ -1426,7 +1468,7 @@ startBattle = function(enemyName,wildTarget)
     }
 
     page = "battle"
-    grantBattleResistance()
+    grantBattleEffects(wildTarget)
 
     -- Any wild mob involved in a battle must remain still, including
     -- passive mobs whose JavaBall capture attempt failed.
@@ -1441,7 +1483,7 @@ local function finishBattle()
 
     battle.over = true
     battle.needsSwitch = false
-    clearBattleResistance()
+    clearBattleEffects(battle.wildTarget)
 
     -- Wild mobs award half the XP needed to advance from their level.
     -- Scripted/demo battles keep their original fixed 20 XP reward.
@@ -1473,7 +1515,7 @@ local function checkFaint()
         if not hasOtherUsableMember(battle.playerName) then
             battle.over = true
             battle.needsSwitch = false
-            clearBattleResistance()
+            clearBattleEffects(battle.wildTarget)
             battle.log = "All your mobs have fainted!"
             restoreBattleMob()
         else
@@ -1734,6 +1776,7 @@ restoreBattleMob = function()
     if battle and battle.wildTarget then
         local target=battle.wildTarget
         battle.wildTarget=nil
+        clearBattleEffects(target)
         setWildMobAI(target,false)
     end
 end
@@ -2611,7 +2654,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.4 loaded!")
+chat.print("JavaMon 0.8.5 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
