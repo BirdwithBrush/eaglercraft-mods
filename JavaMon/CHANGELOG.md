@@ -1,3 +1,7 @@
+## 0.7.7
+- Fixed wild mob removal so a rejected death-loot data change no longer prevents the kill command from running.
+- Increased the target selector radius for Withers to account for their larger hitbox.
+
 ## 0.7.6
 - Made the Move Manager's learned-move list scrollable using the same selectable list widget as the JavaDex.
 - Move replacement now works by selecting a learned move and then choosing an equipped slot.
