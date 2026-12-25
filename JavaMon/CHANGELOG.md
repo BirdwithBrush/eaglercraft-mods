@@ -1,3 +1,7 @@
+## 0.5.2
+- Added a Party-screen button to inspect each JavaMon's details.
+- Stats screen displays type, level, current/max HP, XP progress, Attack, Defense, Special Attack, Special Defense, Speed, and all four moves with category and power.
+
 # JavaMon changelog
 
 ## 0.5.1
