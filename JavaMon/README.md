@@ -1,4 +1,4 @@
-# JavaMon 0.5.4
+# JavaMon 0.5.5
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -8,7 +8,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Select **View [JavaMon] Stats** in the Party screen to inspect level, XP, HP, type, all battle stats and move details.
 - Wild encounters against supported hostile mobs. Wild levels vary from three below to three above your party's average level (minimum 1, maximum 50).
 - JavaBall capture for passive mobs and weakened hostile mobs.
-- XP, exponential level progression (20 × 2^(level−1)), type effectiveness and party switching.
+- XP, exponential level progression (20 × 1.5^(level−1)), type effectiveness and party switching.
 - Newly captured mobs inherit their encounter level when first added. The current species-based save model means duplicates of one species share progression.
 - Villagers can be captured and added to the party or storage.
 - At level 20, owned Villagers evolve according to Minecraft's world clock:
