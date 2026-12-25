@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.0
+-- JAVAMON 0.5.1
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -604,6 +604,15 @@ local function captureTarget(target,fromBattle)
     end)
 end
 
+-- A JavaBall must be in the player's main hand or offhand to use O.
+local function hasHeldJavaBall()
+    local held = player.heldItem()
+    local offhand = player.offhandItem()
+
+    return (held and held.id == "javamon:javaball" and held.count > 0)
+        or (offhand and offhand.id == "javamon:javaball" and offhand.count > 0)
+end
+
 -- -------------------------
 -- JAVABALL ITEM
 -- -------------------------
@@ -956,7 +965,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.0",
+                text="Version 0.5.1",
                 centered=true
             })
 
@@ -1282,6 +1291,43 @@ keys.bind({
 })
 
 -- -------------------------
+-- JAVABALL THROW KEYBIND
+-- -------------------------
+
+keys.bind({
+    id="javamon_throw_javaball",
+    label="Throw JavaBall",
+    description="Capture the mob you are looking at while holding a JavaBall.",
+    default="o",
+
+    onPress=function()
+        if not world.exists() then return end
+
+        if not hasHeldJavaBall() then
+            chat.print("Hold a JavaBall in your main hand or offhand first!")
+            return
+        end
+
+        if battle and not battle.over then
+            if battle.wildTarget then
+                captureTarget(battle.wildTarget,true)
+            else
+                chat.print("This battle has no capturable wild target.")
+            end
+            return
+        end
+
+        local target = targetFromLookingAt()
+        if not target then
+            chat.print("Look directly at a mob to throw your JavaBall!")
+            return
+        end
+
+        captureTarget(target,false)
+    end
+})
+
+-- -------------------------
 -- COMMANDS
 -- -------------------------
 
@@ -1333,8 +1379,8 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.0 loaded!")
-chat.print("Press P to open JavaMon.")
+chat.print("JavaMon 0.5.1 loaded!")
+chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
 chat.print("Wild encounters are aim-based.")
