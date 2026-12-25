@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.9.1
+-- JAVAMON 0.9.2
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -588,11 +588,11 @@ local getLevel
 local mountableSpecies = {
     Horse=true,Donkey=true,Mule=true,Camel=true,Llama=true,TraderLlama=true,
     Pig=true,Strider=true,IronGolem=true,Ravager=true,PolarBear=true,
-    HappyGhast=true,Ghast=true,EnderDragon=true
+    HappyGhast=true,Ghast=true,EnderDragon=true,Phantom=true,Wither=true
 }
 -- These large flying creatures receive full 3D directional controls.
 local flyingMountSpecies = {
-    HappyGhast=true,Ghast=true,EnderDragon=true
+    HappyGhast=true,Ghast=true,EnderDragon=true,Phantom=true,Wither=true
 }
 
 local function ownedSpecies(name)
@@ -710,10 +710,11 @@ local function summonMount(name)
     end)
 end
 
--- WASD control is implemented by moving the tagged mount itself. This works
--- for hostile mobs too because summoned mounts have NoAI enabled.
-timer.every(0.05,function()
-    if not activeMountName or not world.exists() or game.isPaused() then return end
+-- Mount movement is throttled and combined into one command per update.
+-- The previous 20 Hz loop could issue several separate commands every frame,
+-- causing command-queue lag when steering and moving simultaneously.
+timer.every(0.12,function()
+    if not activeMountName or not world.exists() or game.isPaused() or mountBusy then return end
     if keys.isDown("left.shift") or keys.isDown("right.shift") then
         local dismountedName=activeMountName
         dismissMount(true)
@@ -721,28 +722,25 @@ timer.every(0.05,function()
         return
     end
 
-    if keys.isDown("a") then
-        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~-7 ~")
-    end
-    if keys.isDown("d") then
-        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] run tp @s ~ ~ ~ ~7 ~")
-    end
-
     local forward=keys.isDown("w")
     local backward=keys.isDown("s")
-    if activeMountCanFly then
-        local rise=keys.isDown("space")
-        local descend=keys.isDown("left.ctrl") or keys.isDown("right.ctrl")
-        if rise and not descend then
-            commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^0.18 ^")
-        elseif descend and not rise then
-            commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^-0.18 ^")
-        end
-    end
-    if forward and not backward then
-        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^ ^0.22")
-    elseif backward and not forward then
-        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^ ^-0.16")
+    local left=keys.isDown("a")
+    local right=keys.isDown("d")
+    local rise=activeMountCanFly and keys.isDown("space")
+    local descend=activeMountCanFly and (keys.isDown("left.ctrl") or keys.isDown("right.ctrl"))
+
+    local localY="0"
+    local localZ="0"
+    local yaw="~"
+    if rise and not descend then localY="0.18"
+    elseif descend and not rise then localY="-0.18" end
+    if forward and not backward then localZ="0.22"
+    elseif backward and not forward then localZ="-0.16" end
+    if left and not right then yaw="~-7"
+    elseif right and not left then yaw="~7" end
+
+    if localY~="0" or localZ~="0" or yaw~="~" then
+        commands.run("execute as @e[tag="..MOUNT_TAG..",limit=1] at @s run tp @s ^ ^"..localY.." ^"..localZ.." "..yaw.." ~")
     end
 end)
 
@@ -2883,7 +2881,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.9.1 loaded!")
+chat.print("JavaMon 0.9.2 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
