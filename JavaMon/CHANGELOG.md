@@ -1,3 +1,8 @@
+## 0.9.5
+- Applied player-facing model alignment and heading-relative movement to every flying mount, not just Ender Dragons.
+- Increased forward flight speed for all flying mounts to 1.18 (backward speed -0.78); vertical speed is unified at 0.24.
+- A/D no longer independently steer flying mounts; ground-mount steering is unchanged.
+
 ## 0.9.4
 - Increased Ender Dragon flight speed and vertical movement.
 - Ender Dragon model heading continuously follows the player's facing direction, including while stationary; forward/backward movement follows the player's heading.
