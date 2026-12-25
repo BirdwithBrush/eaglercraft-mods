@@ -3,7 +3,10 @@
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
-- Version 0.9.2: flight controls are restricted to naturally flying mount species (Happy Ghast, Ghast, Ender Dragon, Phantom and Wither); mount movement now batches steering and movement into one command every 0.12 seconds to reduce command-queue lag.\n- Version 0.9.1: any known mob in your Party or Storage can be summoned if its species is physically suitable for carrying a rider; mobs added with `/javamonadd` are eligible too. The existing mount-eligible species list remains in force.\n- Version 0.9.0: mount eligibility is limited to suitably large species (including Iron Golems); small humanoid mobs such as Zombies cannot carry riders. Happy Ghasts, Ghasts, Ender Dragons, Phantoms and Withers support directional flight: W/S move, A/D steer, Space rises, Ctrl descends, and Shift dismounts. Every mount keeps its visible species-and-level name tag.
+- Version 0.9.3: flying mounts now update at a faster 0.06-second cadence with smaller movement and steering steps. Movement commands wait for the previous command to finish, preventing queued teleports from causing delayed, jerky controls. Ground mounts keep their previous movement cadence and speeds.
+- Version 0.9.2: flight controls are restricted to naturally flying mount species (Happy Ghast, Ghast, Ender Dragon, Phantom and Wither); mount movement batches steering and movement into one command.
+- Version 0.9.1: any known mob in your Party or Storage can be summoned if its species is physically suitable for carrying a rider; mobs added with `/javamonadd` are eligible too. The existing mount-eligible species list remains in force.
+- Version 0.9.0: mount eligibility is limited to suitably large species (including Iron Golems); small humanoid mobs such as Zombies cannot carry riders. Happy Ghasts, Ghasts, Ender Dragons, Phantoms and Withers support directional flight: W/S move, A/D steer, Space rises, Ctrl descends, and Shift dismounts. Every mount keeps its visible species-and-level name tag.
 - Version 0.8.7: wild mobs defeated in JavaMon battles now drop their normal Minecraft loot (subject to the world's `doMobLoot` gamerule); captured mobs still produce no drops or XP.
 - Version 0.8.6: failed mob-pause commands no longer print repeated chat errors or retry continuously for the same encountered mob.
 - Version 0.8.5: both the player and the wild mob receive Resistance V and Slowness X for the battle; both effects are cleared when the battle ends.
@@ -18,7 +21,9 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
 - JavaBalls use the white Shulker Box item model while retaining their custom capture behavior, snowball-like use handling, stack size of 32, rarity and cooldown.
-- Species-specific wild level ranges independent of party level (for example, Pigs spawn at levels 1–13).\n- JavaBall throws can fail; failed throws consume the ball and start a battle when used on a passive mob, while failed battle captures leave the battle active.\n- JavaBall capture and wild battles for supported mobs, including a Throw JavaBall button during wild battles; captured mobs are removed without dropping items or XP.
+- Species-specific wild level ranges independent of party level (for example, Pigs spawn at levels 1–13).
+- JavaBall throws can fail; failed throws consume the ball and start a battle when used on a passive mob, while failed battle captures leave the battle active.
+- JavaBall capture and wild battles for supported mobs, including a Throw JavaBall button during wild battles; captured mobs are removed without dropping items or XP.
 - Pokémon's 18-type system, dual typing, type effectiveness, immunities and STAB.
 - Generated signature moves for new species, plus shared type moves.
 - Evolution chains that preserve level, XP and remaining HP percentage.
@@ -54,7 +59,8 @@ Keep the `models` folder alongside `main.lua` and `metadata.json` when packaging
 - /javamon opens the menu.
 - /javamonbattle Skeleton starts a battle demo.
 - /javamonadd SpeciesName adds a species for testing.
-- /javamonheal heals your party.\n- /javamonride <species> summons and mounts an owned mob; /javamondismount dismisses it.
+- /javamonheal heals your party.
+- /javamonride <species> summons and mounts an owned mob; /javamondismount dismisses it.
 - /javamonencounters on/off toggles automatic hostile encounters.
 
 ## Notes
