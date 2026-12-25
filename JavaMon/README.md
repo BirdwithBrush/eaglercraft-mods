@@ -1,4 +1,4 @@
-# JavaMon 0.7.1
+# JavaMon 0.7.2
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -7,7 +7,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Responsive menu reflow for different client window sizes and GUI scales.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
-- JavaBalls use the 3D Jigsaw Block model while retaining their custom capture behavior, snowball-like use handling, stack size of 32, rarity and cooldown.
+- JavaBalls use the white Shulker Box item model while retaining their custom capture behavior, snowball-like use handling, stack size of 32, rarity and cooldown.
 - JavaBall capture and wild battles for supported mobs, including a Throw JavaBall button during wild battles; captured mobs are removed without dropping items or XP.
 - Pokémon's 18-type system, dual typing, type effectiveness, immunities and STAB.
 - Generated signature moves for new species, plus shared type moves.
@@ -34,9 +34,9 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 Branch evolutions choose randomly between available outcomes. The Guardian-to-Elder Guardian line remains as previously agreed, with Elder Guardian as its final form. Ender Dragon, Wither and Warden are standalone Boss Mobs with no pre- or post-evolutions. Creeper weather checks use the Zeus world.weather() API.
 
-## Installing the JavaBall model asset
+## Installing the JavaBall model
 
-Keep the `assets` folder alongside `main.lua` and `metadata.json` when packaging the mod. The JavaBall model override is stored at `assets/javamon/models/item/javaball.json` and inherits Minecraft's `minecraft:item/white_shulker_box` model.
+Keep the `models` folder alongside `main.lua` and `metadata.json` when packaging the mod. The JavaBall model file must be at `models/item/javaball.json` inside the mod package. It inherits Minecraft's `minecraft:item/white_shulker_box` model.
 
 ## Controls
 - P opens the JavaMon menu.
