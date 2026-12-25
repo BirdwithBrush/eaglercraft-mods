@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.5.9
+-- JAVAMON 0.6.0
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -202,6 +202,68 @@ local species = {
 }
 
 
+-- Expanded vanilla roster. Baby variants are intentionally omitted.
+local extraSpecies = {
+    Husk={"Ghost","Ground"}, Drowned={"Water","Ghost"}, Stray={"Ice","Ghost"},
+    Bogged={"Grass","Poison"}, Parched={"Ground","Ghost"}, WitherSkeleton={"Ghost","Fire"},
+    ZombieVillager={"Ghost","Poison"}, ZombifiedPiglin={"Ghost","Fire"},
+    Piglin={"Dark","Fire"}, PiglinBrute={"Dark","Fighting"}, Hoglin={"Normal","Fighting"},
+    Zoglin={"Ghost","Fighting"}, Blaze={"Fire"}, Ghast={"Ghost","Flying"},
+    MagmaSlime={"Fire"}, Strider={"Fire","Ground"}, Enderman={"Dark","Psychic"},
+    Endermite={"Bug"}, Silverfish={"Bug"}, Phantom={"Ghost","Flying"}, Slime={"Normal"},
+    Guardian={"Water","Psychic"}, ElderGuardian={"Water","Psychic"}, Evoker={"Psychic"},
+    Vindicator={"Fighting"}, Pillager={"Normal"}, Ravager={"Normal","Fighting"},
+    Vex={"Ghost","Flying"}, Shulker={"Steel","Psychic"}, Breeze={"Electric","Flying"},
+    Axolotl={"Water"}, Bat={"Flying"}, Bee={"Bug","Flying"}, Camel={"Ground"},
+    Cat={"Normal"}, Donkey={"Ground"}, Fox={"Normal"}, Frog={"Water"}, Goat={"Normal"},
+    Horse={"Normal"}, Llama={"Normal"}, Mule={"Ground"}, Ocelot={"Normal"},
+    Panda={"Normal"}, Parrot={"Flying"}, PolarBear={"Ice"}, Rabbit={"Normal"},
+    Sniffer={"Grass"}, Squid={"Water"}, GlowSquid={"Water","Psychic"},
+    Tadpole={"Water"}, Turtle={"Water","Ground"}, Wolf={"Normal"}, Dolphin={"Water"},
+    Pufferfish={"Water","Poison"}, Salmon={"Water"}, Cod={"Water"}, TropicalFish={"Water"},
+    SkeletonHorse={"Ghost"}, ZombieHorse={"Ghost"},
+    EnderDragon={"Dragon","Flying"}, Wither={"Ghost","Dark"}, Warden={"Dark","Fighting"}
+}
+local statSeeds = {
+    Normal={65,55,55,40,50,50}, Fire={55,75,50,85,55,65}, Water={65,55,65,60,65,50},
+    Electric={55,60,50,75,60,85}, Grass={65,55,60,65,65,45}, Ice={60,65,60,65,60,45},
+    Fighting={70,85,70,45,60,55}, Poison={60,65,55,60,55,60}, Ground={75,75,75,45,55,40},
+    Flying={55,60,50,60,55,80}, Psychic={60,45,55,85,80,60}, Bug={55,65,50,55,55,70},
+    Rock={75,75,90,45,60,30}, Ghost={60,65,60,70,65,55}, Dragon={85,85,75,75,70,65},
+    Dark={65,75,60,65,60,65}, Steel={75,80,90,55,75,35}, Fairy={65,50,65,75,80,60}
+}
+local function generatedMoves(name,types)
+    local t=types[1]
+    return {
+        {name=name.." Strike",power=20,category="physical",type=t},
+        {name=name.." Rush",power=27,category="physical",type=t},
+        {name=name.." Burst",power=30,category="special",type=t},
+        {name=name.." Wave",power=35,category="special",type=t},
+        {name=name.." Guard",power=0,category="status",effect="weaken",level=8,type=t},
+        {name=name.." Finisher",power=45,category="physical",level=15,type=t}
+    }
+end
+for name,types in pairs(extraSpecies) do
+    if not species[name] then
+        local s=statSeeds[types[1]] or statSeeds.Normal
+        species[name]={types=types,hp=s[1],attack=s[2],defense=s[3],specialAttack=s[4],
+            specialDefense=s[5],speed=s[6],moves=generatedMoves(name,types),
+            legendary=(name=="EnderDragon" or name=="Wither" or name=="Warden")}
+    end
+end
+local evolutionOnly={
+    ["Charged Creeper"]={"Electric"},["Giant Slime"]={"Normal"},
+    ["Giant Magma Slime"]={"Fire"},Mooshroom={"Grass","Normal"},
+    Illusioner={"Psychic"}
+}
+for name,types in pairs(evolutionOnly) do
+    local s=statSeeds[types[1]] or statSeeds.Normal
+    species[name]={types=types,hp=s[1]+15,attack=s[2]+15,defense=s[3]+10,
+        specialAttack=s[4]+10,specialDefense=s[5]+5,speed=s[6],
+        moves=generatedMoves(name,types)}
+end
+
+
 -- Shared moves are added to every species with the matching Pokémon type.
 -- Level requirements use the same learnset progression as signature moves.
 local sharedTypeMoves = {
@@ -283,31 +345,55 @@ end
 
 -- Minecraft entity IDs mapped to JavaMon species.
 local mobMap = {
-    ["minecraft:zombie"]="Zombie",
-    ["minecraft:skeleton"]="Skeleton",
-    ["minecraft:creeper"]="Creeper",
-    ["minecraft:cow"]="Cow",
-    ["minecraft:pig"]="Pig",
-    ["minecraft:sheep"]="Sheep",
-    ["minecraft:chicken"]="Chicken",
-    ["minecraft:spider"]="Spider",
-    ["minecraft:villager"]="Villager"
+    ["minecraft:zombie"]="Zombie",["minecraft:skeleton"]="Skeleton",
+    ["minecraft:creeper"]="Creeper",["minecraft:cow"]="Cow",["minecraft:pig"]="Pig",
+    ["minecraft:sheep"]="Sheep",["minecraft:chicken"]="Chicken",["minecraft:spider"]="Spider",
+    ["minecraft:cave_spider"]="CaveSpider",["minecraft:villager"]="Villager",
+    ["minecraft:iron_golem"]="IronGolem",["minecraft:witch"]="Witch",
+    ["minecraft:husk"]="Husk",["minecraft:drowned"]="Drowned",["minecraft:stray"]="Stray",
+    ["minecraft:bogged"]="Bogged",["minecraft:parched"]="Parched",
+    ["minecraft:wither_skeleton"]="WitherSkeleton",["minecraft:zombie_villager"]="ZombieVillager",
+    ["minecraft:zombified_piglin"]="ZombifiedPiglin",["minecraft:piglin"]="Piglin",
+    ["minecraft:piglin_brute"]="PiglinBrute",["minecraft:hoglin"]="Hoglin",
+    ["minecraft:zoglin"]="Zoglin",["minecraft:blaze"]="Blaze",["minecraft:ghast"]="Ghast",
+    ["minecraft:magma_cube"]="MagmaSlime",["minecraft:strider"]="Strider",
+    ["minecraft:enderman"]="Enderman",["minecraft:endermite"]="Endermite",
+    ["minecraft:silverfish"]="Silverfish",["minecraft:phantom"]="Phantom",
+    ["minecraft:slime"]="Slime",["minecraft:guardian"]="Guardian",
+    ["minecraft:elder_guardian"]="ElderGuardian",["minecraft:evoker"]="Evoker",
+    ["minecraft:vindicator"]="Vindicator",["minecraft:pillager"]="Pillager",
+    ["minecraft:ravager"]="Ravager",["minecraft:vex"]="Vex",["minecraft:shulker"]="Shulker",
+    ["minecraft:breeze"]="Breeze",["minecraft:axolotl"]="Axolotl",["minecraft:bat"]="Bat",
+    ["minecraft:bee"]="Bee",["minecraft:camel"]="Camel",["minecraft:cat"]="Cat",
+    ["minecraft:donkey"]="Donkey",["minecraft:fox"]="Fox",["minecraft:frog"]="Frog",
+    ["minecraft:goat"]="Goat",["minecraft:horse"]="Horse",["minecraft:llama"]="Llama",
+    ["minecraft:mule"]="Mule",["minecraft:ocelot"]="Ocelot",["minecraft:panda"]="Panda",
+    ["minecraft:parrot"]="Parrot",["minecraft:polar_bear"]="PolarBear",
+    ["minecraft:rabbit"]="Rabbit",["minecraft:sniffer"]="Sniffer",["minecraft:squid"]="Squid",
+    ["minecraft:glow_squid"]="GlowSquid",["minecraft:tadpole"]="Tadpole",
+    ["minecraft:turtle"]="Turtle",["minecraft:wolf"]="Wolf",["minecraft:dolphin"]="Dolphin",
+    ["minecraft:pufferfish"]="Pufferfish",["minecraft:salmon"]="Salmon",
+    ["minecraft:cod"]="Cod",["minecraft:tropical_fish"]="TropicalFish",
+    ["minecraft:skeleton_horse"]="SkeletonHorse",["minecraft:zombie_horse"]="ZombieHorse",
+    ["minecraft:ender_dragon"]="EnderDragon",["minecraft:wither"]="Wither",
+    ["minecraft:warden"]="Warden"
 }
-
-local passiveMobs = {
-    ["minecraft:cow"]=true,
-    ["minecraft:pig"]=true,
-    ["minecraft:sheep"]=true,
-    ["minecraft:chicken"]=true,
-    ["minecraft:villager"]=true
-}
-
-local hostileMobs = {
-    ["minecraft:zombie"]=true,
-    ["minecraft:skeleton"]=true,
-    ["minecraft:creeper"]=true,
-    ["minecraft:spider"]=true
-}
+local passiveMobs={}
+for id in pairs(mobMap) do passiveMobs[id]=true end
+for _,id in ipairs({
+    "minecraft:zombie","minecraft:skeleton","minecraft:creeper","minecraft:spider",
+    "minecraft:cave_spider","minecraft:husk","minecraft:drowned","minecraft:stray",
+    "minecraft:bogged","minecraft:parched","minecraft:wither_skeleton",
+    "minecraft:zombie_villager","minecraft:zombified_piglin","minecraft:piglin",
+    "minecraft:piglin_brute","minecraft:hoglin","minecraft:zoglin","minecraft:blaze",
+    "minecraft:ghast","minecraft:enderman","minecraft:endermite","minecraft:silverfish",
+    "minecraft:phantom","minecraft:slime","minecraft:guardian","minecraft:elder_guardian",
+    "minecraft:evoker","minecraft:vindicator","minecraft:pillager","minecraft:ravager",
+    "minecraft:vex","minecraft:shulker","minecraft:breeze","minecraft:ender_dragon",
+    "minecraft:wither","minecraft:warden"
+}) do passiveMobs[id]=nil end
+local hostileMobs={}
+for id in pairs(mobMap) do if not passiveMobs[id] then hostileMobs[id]=true end end
 
 -- -------------------------
 -- BASIC FUNCTIONS
@@ -469,71 +555,74 @@ local function setHP(name,amount)
     save()
 end
 
--- Villagers evolve at level 20. Daytime produces an Iron Golem;
--- nighttime produces a Witch. The species-keyed save format means
--- all owned Villagers evolve together as one species record.
-local function evolveVillager()
-    if not world.exists() then return false end
-
-    local hasVillager = false
-    for _,name in ipairs(storage.party) do
-        if name == "Villager" then hasVillager = true end
+-- Evolution rules. Branches are selected randomly between available outcomes.
+-- Creepers require level 25 while raining; lightning is not required.
+local evolutionRules={
+    Zombie={{to="Husk",level=25},{to="Drowned",level=25}},
+    Skeleton={{to="Stray",level=25},{to="Bogged",level=25},{to="Parched",level=25},{to="WitherSkeleton",level=25}},
+    Pig={{to="Hoglin",level=25},{to="Piglin",level=25}},
+    Piglin={{to="PiglinBrute",level=35},{to="ZombifiedPiglin",level=35}},
+    Cow={{to="Mooshroom",level=25}},
+    Creeper={{to="Charged Creeper",level=25,weather="rain"}},
+    CaveSpider={{to="Spider",level=20}},
+    Slime={{to="Giant Slime",level=25}},
+    MagmaSlime={{to="Giant Magma Slime",level=25}},
+    Guardian={{to="ElderGuardian",level=30}},
+    Witch={{to="Evoker",level=30}},
+    Evoker={{to="Illusioner",level=40}},
+    Villager={{to="IronGolem",level=20}}
+}
+local function rainingNow()
+    if world.isRaining then
+        local ok,v=pcall(world.isRaining)
+        if ok then return v==true end
     end
-    for _,name in ipairs(storage.box) do
-        if name == "Villager" then hasVillager = true end
+    if world.raining then
+        local ok,v=pcall(world.raining)
+        if ok then return v==true end
     end
-
-    if not hasVillager or getLevel("Villager") < 20 then
-        return false
-    end
-
-    local timeOfDay = world.timeOfDay()
-    local evolvedName = (timeOfDay < 12000)
-        and "IronGolem" or "Witch"
-
-    local oldMaxHP = getMaxHP("Villager")
-    local oldHP = storage.hp.Villager
-    if oldHP == nil then oldHP = oldMaxHP end
-    local hpRatio = math.max(0,math.min(1,oldHP/math.max(1,oldMaxHP)))
-
-    local oldLevel = getLevel("Villager")
-    local oldXP = getXP("Villager")
-
-    for i,name in ipairs(storage.party) do
-        if name == "Villager" then
-            storage.party[i] = evolvedName
-        end
-    end
-    for i,name in ipairs(storage.box) do
-        if name == "Villager" then
-            storage.box[i] = evolvedName
-        end
-    end
-
-    storage.levels[evolvedName] = oldLevel
-    storage.xp[evolvedName] = oldXP
-    storage.hp[evolvedName] = math.floor(getMaxHP(evolvedName)*hpRatio)
-
-    storage.levels.Villager = nil
-    storage.xp.Villager = nil
-    storage.hp.Villager = nil
-
+    return false
+end
+local function evolveSpecies(oldName,newName)
+    local oldMax=getMaxHP(oldName)
+    local oldHP=storage.hp[oldName]
+    if oldHP==nil then oldHP=oldMax end
+    local ratio=math.max(0,math.min(1,oldHP/math.max(1,oldMax)))
+    local level,xp=getLevel(oldName),getXP(oldName)
+    for i,n in ipairs(storage.party) do if n==oldName then storage.party[i]=newName end end
+    for i,n in ipairs(storage.box) do if n==oldName then storage.box[i]=newName end end
+    storage.levels[newName]=level
+    storage.xp[newName]=xp
+    storage.hp[newName]=math.floor(getStats(newName,level).maxHP*ratio)
+    storage.learnedMoves[newName]=nil
+    storage.equippedMoves[newName]=nil
+    storage.levels[oldName]=nil;storage.xp[oldName]=nil;storage.hp[oldName]=nil
+    storage.learnedMoves[oldName]=nil;storage.equippedMoves[oldName]=nil
     if battle then
-        if battle.playerName == "Villager" then
-            battle.playerName = evolvedName
-            battle.playerHP = storage.hp[evolvedName]
-        end
-        if battle.enemyName == "Villager" then
-            local oldEnemyRatio = battle.enemyHP/math.max(1,battle.enemyMaxHP)
-            battle.enemyName = evolvedName
-            battle.enemyMaxHP = getMaxHP(evolvedName)
-            battle.enemyHP = math.floor(battle.enemyMaxHP*oldEnemyRatio)
+        if battle.playerName==oldName then battle.playerName=newName;battle.playerHP=storage.hp[newName] end
+        if battle.enemyName==oldName then
+            local r=battle.enemyHP/math.max(1,battle.enemyMaxHP)
+            battle.enemyName=newName
+            battle.enemyMaxHP=getStats(newName,battle.enemyLevel).maxHP
+            battle.enemyHP=math.floor(battle.enemyMaxHP*r)
         end
     end
-
     save()
-    chat.print("Your Villager evolved into "..evolvedName.."!")
-    return true
+    chat.print(oldName.." evolved into "..newName.."!")
+end
+local function tryEvolve(name)
+    local rules=evolutionRules[name]
+    if not rules or getLevel(name)<rules[1].level then return nil end
+    local eligible={}
+    for _,rule in ipairs(rules) do
+        local ok=(getLevel(name)>=rule.level)
+        if rule.weather=="rain" then ok=ok and rainingNow() end
+        if ok then table.insert(eligible,rule) end
+    end
+    if #eligible==0 then return nil end
+    local chosen=eligible[math.random(1,#eligible)]
+    evolveSpecies(name,chosen.to)
+    return chosen.to
 end
 
 local function isInParty(name)
@@ -695,8 +784,12 @@ local function gainXP(name,amount)
         chat.print(name.." recovered its HP!")
     end
 
-    if name == "Villager" and level >= 20 then
-        evolveVillager()
+    local evolutionCount=0
+    local evolvedTo=tryEvolve(name)
+    while evolvedTo and evolutionCount<4 do
+        name=evolvedTo
+        evolutionCount=evolutionCount+1
+        evolvedTo=tryEvolve(name)
     end
 
     save()
@@ -1257,7 +1350,7 @@ local function openMenu()
             })
 
             s:label({
-                text="Version 0.5.9",
+                text="Version 0.6.0",
                 centered=true
             })
 
@@ -1498,7 +1591,7 @@ local function openMenu()
                         and "OWNED" or "UNDISCOVERED"
 
                     s:label({
-                        text=(name == "IronGolem" and "Iron Golem" or name).." - "..table.concat(data.types,"/").." - "..status
+                        text=(name == "IronGolem" and "Iron Golem" or name).." - "..table.concat(data.types,"/").." - "..(data.legendary and "LEGENDARY" or status)
                     })
                 end
 
@@ -1756,10 +1849,10 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.5.9 loaded!")
+chat.print("JavaMon 0.6.0 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
-chat.print("Villagers evolve at level 20: Iron Golem by day, Witch by night.")
+chat.print("Explore the expanded JavaDex and evolution lines!")
 chat.print("Wild encounters are aim-based.")
-chat.print("Use /javamonbattle Skeleton")
+chat.print("Boss-class JavaMon are marked LEGENDARY in the JavaDex.")
 chat.print("------------------------------")
