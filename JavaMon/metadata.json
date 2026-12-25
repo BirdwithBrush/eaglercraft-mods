@@ -7,11 +7,11 @@
   "id": "javamon",
   "main": "main.lua",
   "name": "JavaMon",
-  "description": "Expanded Minecraft mob collection and turn-based battles with evolution lines, Boss Mobs, Pokémon typings and type effectiveness.",
+  "description": "Expanded Minecraft mob collection and turn-based battles with a scrollable Pokédex-style JavaDex, evolution lines, Boss Mobs and Pokémon typings.",
   "minecraft": [
     "26.3"
   ],
-  "version": "0.6.1",
+  "version": "0.6.2",
   "permissions": [
     "commands"
   ]
