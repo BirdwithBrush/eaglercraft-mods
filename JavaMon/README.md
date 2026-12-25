@@ -1,4 +1,4 @@
-# JavaMon 0.6.0
+# JavaMon 0.6.1
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -8,7 +8,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Pokémon's 18-type system, dual typing, type effectiveness, immunities and STAB.
 - Generated signature moves for new species, plus shared type moves.
 - Evolution chains that preserve level, XP and remaining HP percentage.
-- Ender Dragon, Wither and Warden are standalone Legendary JavaMon.
+- Ender Dragon, Wither and Warden are standalone Boss Mobs.
 
 ## Evolution lines
 
@@ -28,7 +28,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 | Evoker | Illusioner |
 | Villager | Iron Golem |
 
-Branch evolutions choose randomly between available outcomes. The Guardian-to-Elder Guardian line remains as previously agreed, with Elder Guardian as its final form. Ender Dragon, Wither and Warden are standalone Legendary species with no pre- or post-evolutions. Creeper weather checks use the Zeus world.weather() API.
+Branch evolutions choose randomly between available outcomes. The Guardian-to-Elder Guardian line remains as previously agreed, with Elder Guardian as its final form. Ender Dragon, Wither and Warden are standalone Boss Mobs with no pre- or post-evolutions. Creeper weather checks use the Zeus world.weather() API.
 
 ## Controls
 - P opens the JavaMon menu.
