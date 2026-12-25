@@ -1066,7 +1066,7 @@ local function targetFromLookingAt()
     return target
 end
 
-local function removeWildMob(target,callback)
+local function removeWildMob(target,callback,allowDrops)
     if not target or not target.type then
         if callback then callback(false,"Invalid target") end
         return
@@ -1133,9 +1133,30 @@ local function removeWildMob(target,callback)
         currentTarget.z
     )
 
-    -- Mark the target's loot table empty first. Also temporarily disable
-    -- doMobLoot for the kill itself: this is a second layer of protection
-    -- against captured mobs dropping items or XP.
+    -- Battle defeats should use normal Minecraft loot rules. Captures
+    -- still suppress drops and XP so catching a mob never creates free loot.
+    if allowDrops then
+        commands.run(positioned.."kill "..selector,function(killed,killOutput)
+            if killed then
+                if callback then callback(true,killOutput) end
+                return
+            end
+
+            local retryRadius = currentTarget.type == "minecraft:ender_dragon" and 256
+                or (currentTarget.type == "minecraft:wither" and 24 or 8)
+            local retrySelector = string.format(
+                "@e[type=%s,distance=..%d,limit=1,sort=nearest]",
+                currentTarget.type,
+                retryRadius
+            )
+            commands.run(positioned.."kill "..retrySelector,function(retryOK,retryOutput)
+                if callback then callback(retryOK,retryOutput or killOutput) end
+            end)
+        end)
+        return
+    end
+
+    -- Captured mobs must not drop items or XP when removed.
     local markLootTable = function(done)
         commands.run(
             positioned.."data merge entity "..selector..
@@ -1500,7 +1521,7 @@ local function finishBattle()
             if not removed then
                 chat.print("JavaMon: could not remove defeated "..battle.enemyName..": "..tostring(output))
             end
-        end)
+        end,true)
     end
 end
 
@@ -2657,7 +2678,7 @@ end,"Show JavaMon commands")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.8.5 loaded!")
+chat.print("JavaMon 0.8.7 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
