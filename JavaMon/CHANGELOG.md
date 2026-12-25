@@ -1,3 +1,12 @@
+## 0.6.0
+- Expanded the species database and mob ID map across Overworld, Nether, End, caves and aquatic mobs; baby variants are excluded.
+- Added evolution chains for Zombie, Skeleton, Pig, Piglin, Cow, Creeper, Cave Spider, Slime, Magma Slime, Guardian, Witch, Evoker and Villager.
+- Creeper evolution requires level 25 while raining; lightning is not required.
+- Reworked evolution to preserve level, XP and HP percentage through evolution chains.
+- Added standalone Legendary classification for Ender Dragon, Wither and Warden.
+- Added generated signature moves and type-based stats for new species.
+- Updated JavaDex, metadata, startup text and documentation.
+
 ## 0.5.9
 - Renamed Zombit, Skelshot and Creevolt to Zombie, Skeleton and Creeper, matching their original Minecraft mob names.
 - Added automatic save migration for existing parties, storage, levels, XP, HP and move data.
