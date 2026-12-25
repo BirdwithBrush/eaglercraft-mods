@@ -1,3 +1,8 @@
+## 0.7.4
+- Replaced party-scaled wild levels with species-specific level ranges; Pigs now roll levels 1–13.
+- Added probabilistic JavaBall captures influenced by the target's level and remaining HP.
+- Failed throws consume a JavaBall; a failed capture on a passive mob immediately starts a battle, while a failed in-battle capture keeps the battle going.
+
 ## 0.7.3
 - Changed wild battle XP rewards to half the XP threshold required to advance from the defeated wild mob's level.
 - Kept scripted/demo battle rewards at 20 XP.
