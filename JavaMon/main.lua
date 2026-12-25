@@ -1,5 +1,5 @@
 -- =========================================================
--- JAVAMON 0.6.4
+-- JAVAMON 0.6.5
 -- Eaglercraft 26.3 / Zeus Lua Mod
 -- =========================================================
 
@@ -1358,24 +1358,35 @@ local function openMenu()
     local screen
 
     screen = ui.screen({
-        title="JavaMon",
+        title="JavaMon | Collection",
         background=true,
         pause=true,
 
         init=function(s)
-            s:label({
+        local function styledLabel(options)
+            local labelText = tostring(options.text or "")
+            local upperText = string.upper(labelText)
+            options.color = options.color or (
+                labelText == "JAVAMON" and "#FFFFFFFF" or
+                (upperText == labelText and #labelText > 2 and "#FFD0D0D0" or "#FFAAAAAA")
+            )
+            options.shadow = true
+            return s:label(options)
+        end
+
+            styledLabel({
                 text="JAVAMON",
                 centered=true
             })
 
-            s:label({
-                text="Version 0.6.3",
+            styledLabel({
+                text="VERSION 0.6.5  /  MOB COLLECTION",
                 centered=true
             })
 
             -- HOME
             if page == "home" then
-                s:label({
+                styledLabel({
                     text="Welcome to the mob collection!",
                     centered=true
                 })
@@ -1431,25 +1442,25 @@ local function openMenu()
                     end
                 })
 
-                s:label({
+                styledLabel({
                     text="Craft JavaBalls using iron, gold and redstone."
                 })
 
             -- PARTY
             elseif page == "party" then
-                s:label({
+                styledLabel({
                     text="ACTIVE MOBS ("..#storage.party.."/3)"
                 })
 
                 if #storage.party == 0 then
-                    s:label({text="Your party is empty."})
+                    styledLabel({text="Your party is empty."})
                 end
 
                 for i,name in ipairs(storage.party) do
                     local mon = name
                     local index = i
 
-                    s:label({
+                    styledLabel({
                         text=mon.." Lv."..getLevel(mon)..
                             " HP "..getHP(mon).."/"..getMaxHP(mon)
                     })
@@ -1480,7 +1491,7 @@ local function openMenu()
                     })
                 end
 
-                s:label({text="ADD FROM STORAGE"})
+                styledLabel({text="ADD FROM STORAGE"})
 
                 for i,name in ipairs(storage.box) do
                     local mon = name
@@ -1509,20 +1520,20 @@ local function openMenu()
                 local xp = getXP(mon)
                 local xpNeeded = xpForNextLevel(level)
 
-                s:label({text=mon.." - MOB DETAILS"})
-                s:label({text="Type: "..getType(mon)})
-                s:label({text="Level: "..level})
-                s:label({text="HP: "..getHP(mon).."/"..stats.maxHP})
-                s:label({text="XP: "..xp.."/"..xpNeeded.." (next level)"})
-                s:label({text="BATTLE STATS"})
-                s:label({text="Attack: "..stats.attack})
-                s:label({text="Defense: "..stats.defense})
-                s:label({text="Special Attack: "..stats.specialAttack})
-                s:label({text="Special Defense: "..stats.specialDefense})
-                s:label({text="Speed: "..stats.speed})
-                s:label({text="MOVES"})
+                styledLabel({text=mon.." - MOB DETAILS"})
+                styledLabel({text="Type: "..getType(mon)})
+                styledLabel({text="Level: "..level})
+                styledLabel({text="HP: "..getHP(mon).."/"..stats.maxHP})
+                styledLabel({text="XP: "..xp.."/"..xpNeeded.." (next level)"})
+                styledLabel({text="BATTLE STATS"})
+                styledLabel({text="Attack: "..stats.attack})
+                styledLabel({text="Defense: "..stats.defense})
+                styledLabel({text="Special Attack: "..stats.specialAttack})
+                styledLabel({text="Special Defense: "..stats.specialDefense})
+                styledLabel({text="Speed: "..stats.speed})
+                styledLabel({text="MOVES"})
                 for i,move in ipairs(getMoveDetails(mon)) do
-                    s:label({
+                    styledLabel({
                         text=i..". "..move.name.." | "..move.category..
                             " | Power: "..move.power
                     })
@@ -1542,13 +1553,13 @@ local function openMenu()
                 local equipped = getMoves(mon)
                 local learned = storage.learnedMoves[mon] or {}
 
-                s:label({text=mon.." - MOVE MANAGEMENT"})
-                s:label({text="Equipped moves (maximum 4)"})
+                styledLabel({text=mon.." - MOVE MANAGEMENT"})
+                styledLabel({text="Equipped moves (maximum 4)"})
                 for slot,moveName in ipairs(equipped) do
-                    s:label({text=slot..". "..moveName})
+                    styledLabel({text=slot..". "..moveName})
                 end
 
-                s:label({text="LEARNED MOVES"})
+                styledLabel({text="LEARNED MOVES"})
                 for _,moveName in ipairs(learned) do
                     local isEquipped = false
                     for _,equippedName in ipairs(equipped) do
@@ -1556,7 +1567,7 @@ local function openMenu()
                     end
                     local move = findMove(mon,moveName)
                     if move then
-                        s:label({text=move.name.." | "..move.category.." | Power: "..move.power})
+                        styledLabel({text=move.name.." | "..move.category.." | Power: "..move.power})
                         if not isEquipped then
                             for slot=1,#equipped do
                                 local replaceSlot = slot
@@ -1574,19 +1585,19 @@ local function openMenu()
                     end
                 end
 
-                s:label({text="New moves unlock as your mob levels up. You can swap them in here at any time."})
+                styledLabel({text="New moves unlock as your mob levels up. You can swap them in here at any time."})
 
             -- STORAGE
             elseif page == "storage" then
-                s:label({text="JAVAMON STORAGE"})
-                s:label({text="Stored: "..#storage.box})
+                styledLabel({text="JAVAMON STORAGE"})
+                styledLabel({text="Stored: "..#storage.box})
 
                 if #storage.box == 0 then
-                    s:label({text="Your storage is empty."})
+                    styledLabel({text="Your storage is empty."})
                 end
 
                 for _,name in ipairs(storage.box) do
-                    s:label({
+                    styledLabel({
                         text=(name == "IronGolem" and "Iron Golem" or name).." Lv."..getLevel(name)..
                             " HP "..getHP(name).."/"..getMaxHP(name)
                     })
@@ -1594,7 +1605,7 @@ local function openMenu()
 
             -- JAVADEX
             elseif page == "dex" then
-                s:label({text="JAV ADEX",centered=true})
+                styledLabel({text="JAV ADEX",centered=true})
 
                 local discovered = 0
                 local total = 0
@@ -1629,6 +1640,7 @@ local function openMenu()
                     table.insert(dexItems,{
                         title=title,
                         subtitle=subtitle,
+                        color=owned and "#FFE0E0E0" or "#FF777777",
                         data=name
                     })
                 end
@@ -1642,7 +1654,7 @@ local function openMenu()
                     selectedDexName = names[1]
                 end
 
-                s:label({text="SPECIES LIST  |  Select an entry to inspect it"})
+                styledLabel({text="SPECIES LIST  |  Select an entry to inspect it"})
                 s:list({
                     items=dexItems,
                     height=math.max(72,math.min(150,math.floor((s.height or game.height())*0.22))),
@@ -1659,31 +1671,31 @@ local function openMenu()
                 local data = species[name]
                 local owned = isOwned(name)
                 local displayName = name == "IronGolem" and "Iron Golem" or name
-                s:label({text="--------------------------------"})
-                s:label({text=string.format("ENTRY #%03d",selectedIndex),centered=true})
-                s:label({text=owned and displayName or "?????",centered=true})
+                styledLabel({text="--------------------------------"})
+                styledLabel({text=string.format("ENTRY #%03d",selectedIndex),centered=true})
+                styledLabel({text=owned and displayName or "?????",centered=true})
 
                 if owned then
                     local stats = getStats(name)
                     local typeText = table.concat(data.types," / ")
-                    s:label({text="TYPE: "..typeText,centered=true})
+                    styledLabel({text="TYPE: "..typeText,centered=true})
                     if bossMobs[name] then
-                        s:label({text="BOSS MOB",centered=true})
+                        styledLabel({text="BOSS MOB",centered=true})
                     end
-                    s:label({text="BASE DATA  |  Lv."..getLevel(name)})
-                    s:label({text="HP "..data.hp.."   ATK "..data.attack.."   DEF "..data.defense})
-                    s:label({text="SP.ATK "..data.specialAttack.."   SP.DEF "..data.specialDefense.."   SPD "..data.speed})
-                    s:label({text="CURRENT  |  HP "..getHP(name).."/"..stats.maxHP})
-                    s:label({text="MOVES"})
+                    styledLabel({text="BASE DATA  |  Lv."..getLevel(name)})
+                    styledLabel({text="HP "..data.hp.."   ATK "..data.attack.."   DEF "..data.defense})
+                    styledLabel({text="SP.ATK "..data.specialAttack.."   SP.DEF "..data.specialDefense.."   SPD "..data.speed})
+                    styledLabel({text="CURRENT  |  HP "..getHP(name).."/"..stats.maxHP})
+                    styledLabel({text="MOVES"})
                     local moveCount = 0
                     for _,move in ipairs(getLearnset(name)) do
                         moveCount = moveCount + 1
                         if moveCount <= 6 then
-                            s:label({text=move.name.."  ["..move.type.."]"})
+                            styledLabel({text=move.name.."  ["..move.type.."]"})
                         end
                     end
                     if moveCount > 6 then
-                        s:label({text="...and "..(moveCount-6).." more learnable moves"})
+                        styledLabel({text="...and "..(moveCount-6).." more learnable moves"})
                     end
 
                     local evolutions = evolutionRules[name]
@@ -1693,7 +1705,7 @@ local function openMenu()
                             local targetName = rule.to == "IronGolem" and "Iron Golem" or rule.to
                             table.insert(targets,targetName)
                         end
-                        s:label({text="EVOLVES INTO: "..table.concat(targets," / ")})
+                        styledLabel({text="EVOLVES INTO: "..table.concat(targets," / ")})
                     else
                         local previous = {}
                         for source,rules in pairs(evolutionRules) do
@@ -1704,70 +1716,70 @@ local function openMenu()
                             end
                         end
                         if #previous > 0 then
-                            s:label({text="FINAL FORM"})
-                            s:label({text="EVOLVED FROM: "..table.concat(previous," / ")})
+                            styledLabel({text="FINAL FORM"})
+                            styledLabel({text="EVOLVED FROM: "..table.concat(previous," / ")})
                         else
-                            s:label({text=bossMobs[name] and "Standalone Boss Mob" or "No recorded evolution"})
+                            styledLabel({text=bossMobs[name] and "Standalone Boss Mob" or "No recorded evolution"})
                         end
                     end
                 else
-                    s:label({text="Not registered yet.",centered=true})
-                    s:label({text="Capture this mob to reveal its Pokédex data.",centered=true})
-                    s:label({text="Type, stats, moves and evolution data will appear here."})
+                    styledLabel({text="Not registered yet.",centered=true})
+                    styledLabel({text="Capture this mob to reveal its Pokédex data.",centered=true})
+                    styledLabel({text="Type, stats, moves and evolution data will appear here."})
                 end
 
-                s:label({text="REGISTERED SPECIES: "..discovered.."/"..total})
+                styledLabel({text="REGISTERED SPECIES: "..discovered.."/"..total})
             -- BATTLE
             elseif page == "battle" and battle then
                 local playerStats = getStats(battle.playerName)
 
-                s:label({
+                styledLabel({
                     text="WILD "..(battle.enemyName == "IronGolem" and "Iron Golem" or battle.enemyName)..
                         " - LEVEL "..battle.enemyLevel
                 })
 
-                s:label({
+                styledLabel({
                     text="Enemy HP: "..battle.enemyHP..
                         "/"..battle.enemyMaxHP
                 })
 
-                s:label({
+                styledLabel({
                     text="YOUR "..(battle.playerName == "IronGolem" and "Iron Golem" or battle.playerName)..
                         " - LEVEL "..getLevel(battle.playerName)
                 })
 
-                s:label({
+                styledLabel({
                     text="HP: "..battle.playerHP..
                         "/"..playerStats.maxHP
                 })
 
-                s:label({
+                styledLabel({
                     text="Type: "..getType(battle.playerName)..
                         " | Speed: "..playerStats.speed
                 })
 
-                s:label({
+                styledLabel({
                     text="Attack: "..playerStats.attack..
                         " | Defense: "..playerStats.defense
                 })
 
-                s:label({
+                styledLabel({
                     text="Special Attack: "..playerStats.specialAttack
                 })
 
-                s:label({
+                styledLabel({
                     text="Special Defense: "..playerStats.specialDefense
                 })
 
-                s:label({text=battle.log})
+                styledLabel({text=battle.log})
 
                 if battle.over then
                     if battle.captured then
-                        s:label({text="CAPTURE SUCCESSFUL!"})
+                        styledLabel({text="CAPTURE SUCCESSFUL!"})
                     elseif battle.playerHP <= 0 then
-                        s:label({text="YOUR PARTY FAINTED!"})
+                        styledLabel({text="YOUR PARTY FAINTED!"})
                     else
-                        s:label({text="VICTORY!"})
+                        styledLabel({text="VICTORY!"})
                     end
 
                     s:button({
@@ -1780,7 +1792,7 @@ local function openMenu()
                     })
 
                 elseif battle.needsSwitch then
-                    s:label({
+                    styledLabel({
                         text="CHOOSE A REPLACEMENT JAVAMON"
                     })
 
@@ -1799,7 +1811,7 @@ local function openMenu()
                     end
 
                 else
-                    s:label({text="CHOOSE A MOVE"})
+                    styledLabel({text="CHOOSE A MOVE"})
 
                     for i,move in ipairs(getMoveDetails(battle.playerName)) do
                         local index = i
@@ -1813,7 +1825,7 @@ local function openMenu()
                         })
                     end
 
-                    s:label({text="SWITCH JAVAMON"})
+                    styledLabel({text="SWITCH JAVAMON"})
 
                     for _,name in ipairs(storage.party) do
                         local mon = name
@@ -1830,7 +1842,7 @@ local function openMenu()
                     end
 
                     if battle.wildTarget then
-                        s:label({
+                        styledLabel({
                             text="Use a JavaBall when the wild mob is weakened."
                         })
                     end
@@ -1914,9 +1926,10 @@ hud.add("javamon_party",function(ctx)
     local x = math.max(3,screenWidth-panelWidth-5)
     local y = math.max(5,math.min(30,screenHeight*0.05))
 
-    ctx:rect(x,y,panelWidth,panelHeight,"#B0101724")
-    ctx:outline(x,y,panelWidth,panelHeight,"#806D9CCB")
-    ctx:text("PARTY",x+5,y+3,"#FFE6B85C")
+    ctx:rect(x,y,panelWidth,panelHeight,"#D0090909")
+    ctx:outline(x,y,panelWidth,panelHeight,"#FF555555")
+    ctx:rect(x+1,y+1,panelWidth-2,1,"#FF888888")
+    ctx:text("PARTY",x+5,y+3,"#FFE0E0E0")
 
     for index,name in ipairs(storage.party) do
         local rowY = y+13+(index-1)*rowHeight
@@ -1929,17 +1942,17 @@ hud.add("javamon_party",function(ctx)
             displayName = string.sub(displayName,1,nameLimit-2)..".."
         end
 
-        ctx:rect(x+3,rowY,panelWidth-6,rowHeight-2,"#70283242")
-        ctx:text(index..". "..displayName,x+6,rowY+2,"#FFFFFFFF")
+        ctx:rect(x+3,rowY,panelWidth-6,rowHeight-2,"#A0202020")
+        ctx:text(index..". "..displayName,x+6,rowY+2,"#FFF0F0F0")
         local levelText = "Lv."..getLevel(name)
-        ctx:text(levelText,x+panelWidth-ctx:textWidth(levelText)-5,rowY+2,"#FFB8CDE3")
+        ctx:text(levelText,x+panelWidth-ctx:textWidth(levelText)-5,rowY+2,"#FFB0B0B0")
 
         local barX,barY = x+6,rowY+(compact and 13 or 15)
         local barWidth = panelWidth-12
-        ctx:rect(barX,barY,barWidth,3,"#FF542F39")
-        local barColor = ratio > 0.5 and "#FF55C878" or (ratio > 0.2 and "#FFFFC857" or "#FFFF5A5A")
+        ctx:rect(barX,barY,barWidth,3,"#FF484848")
+        local barColor = ratio > 0.5 and "#FFBDBDBD" or (ratio > 0.2 and "#FF858585" or "#FF5A5A5A")
         if ratio > 0 then ctx:rect(barX,barY,barWidth*ratio,3,barColor) end
-        ctx:text(hp.."/"..maxHP,barX,barY+4,"#FFD8E2EE")
+        ctx:text(hp.."/"..maxHP,barX,barY+4,"#FFCCCCCC")
     end
 end)
 
@@ -2046,7 +2059,7 @@ end,"Toggle wild encounters")
 -- -------------------------
 
 chat.print("------------------------------")
-chat.print("JavaMon 0.6.4 loaded!")
+chat.print("JavaMon 0.6.5 loaded!")
 chat.print("Press P to open JavaMon. Press O while holding a JavaBall to throw it.")
 chat.print("Craft JavaBalls to capture mobs.")
 chat.print("Explore the expanded JavaDex and evolution lines!")
