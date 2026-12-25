@@ -1,8 +1,9 @@
-# JavaMon 0.8.2
+# JavaMon 0.8.3
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
 ## Included
+- Version 0.8.3: hostile mobs that see the player nearby trigger battles automatically, and the encountered mob's vanilla AI is paused during battle.
 - Version 0.8.2: Ender Dragons now receive a much wider removal search after battle victories; Boss Mob capture chances are reduced but have a guaranteed 5% minimum.
 - Version 0.8.1: strengthened defeated-mob cleanup, widened target matching, and temporarily disables mob loot around the removal command before restoring the world's original gamerule.
 - Scrollable, numbered Pokédex-style JavaDex with selectable entries and detailed registered-species data.
@@ -64,5 +65,6 @@ Keep the `models` folder alongside `main.lua` and `metadata.json` when packaging
 - /javamonsetlevel <species> <1-50>, /javamonsetxp <species> <xp>, and /javamonsethp <species> <hp> edit species progression.
 - /javamonwildrange <species> <min> <max> sets a persistent wild level range.
 - /javamonsetbattlelevel player|enemy <1-50> changes a level during battle.
-- Hostile encounters require a clear line of sight to the player within 16 blocks.
+- Hostile encounters now trigger automatically when a hostile mob has line of sight within 10 blocks; its AI is disabled during the battle and restored if the player loses.
+- This AI pause uses local commands and therefore works in singleplayer; Eaglercraft's documented command API does not execute commands on multiplayer servers.
 - JavaBalls launch as snowball projectiles; the capture attempt resolves after estimated travel time.
