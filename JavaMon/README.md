@@ -1,4 +1,4 @@
-# JavaMon 0.7.3
+# JavaMon 0.7.4
 
 Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 
@@ -8,7 +8,7 @@ Mob collection and speed-based turn battles for Eaglercraft 26.3 / Zeus Lua.
 - Smaller right-side party strip showing each party member's level and HP.
 - Expanded entity recognition across Overworld, Nether, End, cave and aquatic mobs.
 - JavaBalls use the white Shulker Box item model while retaining their custom capture behavior, snowball-like use handling, stack size of 32, rarity and cooldown.
-- JavaBall capture and wild battles for supported mobs, including a Throw JavaBall button during wild battles; captured mobs are removed without dropping items or XP.
+- Species-specific wild level ranges independent of party level (for example, Pigs spawn at levels 1–13).\n- JavaBall throws can fail; failed throws consume the ball and start a battle when used on a passive mob, while failed battle captures leave the battle active.\n- JavaBall capture and wild battles for supported mobs, including a Throw JavaBall button during wild battles; captured mobs are removed without dropping items or XP.
 - Pokémon's 18-type system, dual typing, type effectiveness, immunities and STAB.
 - Generated signature moves for new species, plus shared type moves.
 - Evolution chains that preserve level, XP and remaining HP percentage.
